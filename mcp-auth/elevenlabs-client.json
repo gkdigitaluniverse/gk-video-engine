@@ -1,0 +1,12 @@
+{
+  "client_id": "https://raw.githubusercontent.com/gkdigitaluniverse/gk-video-engine/main/mcp-auth/elevenlabs-client.json",
+  "client_name": "GK Hackter Composio MCP",
+  "client_uri": "https://github.com/gkdigitaluniverse/gk-video-engine",
+  "redirect_uris": [
+    "https://backend.composio.dev/api/v3/toolkits/auth/callback",
+    "https://backend.composio.dev/api/v1/auth-apps/add"
+  ],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}
