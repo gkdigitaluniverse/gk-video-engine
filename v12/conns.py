@@ -27,18 +27,7 @@ def call(name,args):
             for c in ((b.get("result") or {}).get("content") or []):
                 if c.get("type")=="text": return c.get("text","")
     return ""
-
 init()
-# list available tools on the MCP
-M[0]+=1
-r=s.post(URL,headers=H,json={"jsonrpc":"2.0","id":M[0],"method":"tools/list","params":{}},timeout=120)
-for b in blobs(r.text):
-    if b.get("id")==M[0]:
-        ts=(b.get("result") or {}).get("tools") or []
-        print("MCP TOOLS:", [t["name"] for t in ts])
-        break
-
-for q in ["youtube upload video","instagram post reel","facebook page post","buffer schedule"]:
-    out=call("COMPOSIO_SEARCH_TOOLS",{"query":q,"limit":3})
-    print("\n---",q)
-    print(out[:700])
+# schema of manage connections
+print("SCHEMA:", call("COMPOSIO_GET_TOOL_SCHEMAS",{"tool_slugs":["COMPOSIO_MANAGE_CONNECTIONS"]})[:900])
+print("\nLIST:", call("COMPOSIO_MANAGE_CONNECTIONS",{"action":"list"})[:2500])
