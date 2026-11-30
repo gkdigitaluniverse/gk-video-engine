@@ -28,6 +28,14 @@ def call(name,args):
                 if c.get("type")=="text": return c.get("text","")
     return ""
 init()
-# schema of manage connections
-print("SCHEMA:", call("COMPOSIO_GET_TOOL_SCHEMAS",{"tool_slugs":["COMPOSIO_MANAGE_CONNECTIONS"]})[:900])
-print("\nLIST:", call("COMPOSIO_MANAGE_CONNECTIONS",{"action":"list"})[:2500])
+out = call("COMPOSIO_MANAGE_CONNECTIONS",
+           {"toolkits":["buffer","youtube","instagram","facebook","googledrive","dropbox"]})
+try:
+    j=json.loads(out); d=j.get("data",{})
+    for k,v in d.items():
+        if isinstance(v,dict):
+            print(k, "->", v.get("status") or v.get("connection_status") or list(v)[:6])
+        else:
+            print(k, "->", str(v)[:200])
+except Exception:
+    print(out[:2000])
