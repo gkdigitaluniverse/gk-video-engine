@@ -28,15 +28,17 @@ def call(name,args):
                 if c.get("type")=="text": return c.get("text","")
     return ""
 init()
-for q in ["elevenlabs text to speech","connector"]:
-    out=call("COMPOSIO_SEARCH_TOOLS",{"query":q,"limit":4})
-    print("\n=========",q)
+seen={}
+for q in ["youtube upload video","instagram publish reel","facebook page publish video",
+          "elevenlabs text to speech","buffer schedule post"]:
+    out=call("COMPOSIO_SEARCH_TOOLS",{"query":q,"limit":3})
     try:
         j=json.loads(out)["data"]
-        for r in j.get("results",[]):
-            print("  toolkits:", r.get("toolkits"))
-            print("  tools:", r.get("primary_tool_slugs"), "|", r.get("related_tool_slugs"))
         for st in j.get("toolkit_connection_statuses",[]):
-            print("  CONN:", st.get("toolkit"), "active=", st.get("has_active_connection"), [a.get("id") for a in (st.get("accounts") or [])])
+            tk=st.get("toolkit")
+            seen[tk]=(st.get("has_active_connection"), [a.get("id") for a in (st.get("accounts") or [])])
     except Exception:
-        print(out[:1200])
+        pass
+print("=== ALL TOOLKITS SEEN ===")
+for k,v in sorted(seen.items()):
+    print(f"  {k:18} active={v[0]}  accounts={v[1]}")
