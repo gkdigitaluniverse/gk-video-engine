@@ -28,14 +28,12 @@ def call(name,args):
                 if c.get("type")=="text": return c.get("text","")
     return ""
 init()
-out = call("COMPOSIO_MANAGE_CONNECTIONS",
-           {"toolkits":["buffer","youtube","instagram","facebook","googledrive","dropbox"]})
+out=call("COMPOSIO_SEARCH_TOOLS",{"query":"buffer youtube instagram facebook connected accounts status","limit":5})
 try:
-    j=json.loads(out); d=j.get("data",{})
-    for k,v in d.items():
-        if isinstance(v,dict):
-            print(k, "->", v.get("status") or v.get("connection_status") or list(v)[:6])
-        else:
-            print(k, "->", str(v)[:200])
+    j=json.loads(out)["data"]
+    for st in j.get("toolkit_connection_statuses",[]):
+        tk=st.get("toolkit"); act=st.get("has_active_connection")
+        accs=st.get("accounts") or []
+        print(f"{tk:12} active={act}  accounts={[a.get('id') for a in accs]}")
 except Exception:
-    print(out[:2000])
+    print(out[:1500])
