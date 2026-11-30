@@ -1,3 +1,1 @@
-message -> All connections have been initiated and are pending completion
-results -> ['buffer', 'youtube', 'instagram', 'facebook', 'googledrive', 'dropbox']
-summary -> ['total_toolkits', 'active_connections', 'initiated_connections', 'failed_connections']
+buffer       active=True  accounts=['buffer_cheer-vitis']
