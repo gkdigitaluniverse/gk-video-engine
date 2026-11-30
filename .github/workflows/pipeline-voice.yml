@@ -35,7 +35,7 @@ jobs:
           VOICE_ID: PGnJCOJM679NpBwi71JI
           SCRIPT_PATH: pipeline/script.txt
         run: |
-          python pipeline/voice.py > pipeline/RUN.txt 2>&1 || true
+          python pipeline/stage.py > pipeline/RUN.txt 2>&1 || true
           tail -40 pipeline/RUN.txt
 
       - name: Commit results
@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.email ci@local
           git config user.name ci
-          git add -f pipeline/RUN.txt pipeline/go.txt 2>/dev/null || true
+          git add -f pipeline/RUN.txt pipeline/MODE.txt pipeline/go.txt 2>/dev/null || true
           git add -f audio.mp3 voice-meta.json 2>/dev/null || true
           git commit -m "pipeline: voice run $(date -u +%FT%TZ)" || true
           git pull --rebase -q origin main || true
