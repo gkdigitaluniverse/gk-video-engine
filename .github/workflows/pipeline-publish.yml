@@ -1,0 +1,29 @@
+name: pipeline-publish
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "pipeline/publish.py"
+      - "pipeline/publish-payload.json"
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Publish to YouTube, Instagram, Facebook
+        env:
+          CK: ${{ secrets.COMPOSIO_KEY }}
+        run: |
+          python3 pipeline/publish.py > pipeline/PUBLISH-RUN.txt 2>&1 || true
+          cat pipeline/PUBLISH-RUN.txt
+      - name: Commit run log
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f pipeline/PUBLISH-RUN.txt && git commit -m "pipeline publish run log" || true
+          git pull --rebase -q origin main || true
+          git push || true

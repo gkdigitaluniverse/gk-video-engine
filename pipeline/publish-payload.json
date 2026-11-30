@@ -1,0 +1,20 @@
+{
+  "slug": "day-01-sql-injection-sqlmap",
+  "video_url": "https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4",
+  "youtube": {
+    "channel_id": "6afe91afece6dfde5f19c312",
+    "category_id": "28",
+    "privacy": "public",
+    "title": "1 Search Box = Full Database Leak? SQLMap Ethical Hacking Day 1 #Shorts",
+    "description": "100 Days Ethical Hacker — Day 1: ek unsafe search ya login input se hackers SQLMap ke zariye poora database kaise dump karte hain, aur Parameterized Queries lagakar apni website ko kaise surakshit karein.\n\nFull Step-by-Step Setup, Safe Local Lab & Code Fix Guide (Public Google Doc):\nhttps://docs.google.com/document/d/1KyIR91s2JQFDSxWJrqscT_k6KFY6ZXxVXwIBrocuTjQ/edit\n\nOfficial Open-Source Tool & Verified Sources (checked 30 Nov 2026):\n- sqlmap Official Website: sqlmap.org\n- sqlmap GitHub Repository: sqlmapproject/sqlmap\n- Download & Install Wiki: sqlmap Download and Update\n- OWASP SQL Injection Fix Guide: OWASP SQL Injection Prevention Cheat Sheet\n- Real-World Proof (MOVEit Transfer, CVSS 9.8 CRITICAL): CISA Advisory | NVD CVE-2023-34362\n\nQuick Commands (Authorized Local / Own Test Server Only):\n- Install: pip install --upgrade sqlmap\n- Audit local endpoint: sqlmap -u \"http://127.0.0.1:5000/item?id=1\" --batch --dbs\n\nHonest Limitation: SQLMap cannot bypass properly implemented Parameterized Queries (Prepared Statements), and WAFs or rate-limiting often block noisy automated scans.\n\nWant the full 8-12 min practical lab tutorial? Comment \"VIDEO\" below!\nAt 1,000 subscribers we launch our Dark Web deep-dive series — subscribe to @gkhackter.\n\n#100DaysEthicalHacker #EthicalHacking #SQLInjection #SQLMap #CyberSecurity #OWASP #DevSecOps #GKHACKTER #Shorts\n\nTags: 100 days ethical hacker, sqlmap tutorial hindi, sql injection explained hindi, ethical hacking day 1, parameterized queries fix, moveit transfer cve-2023-34362, owasp sql injection, cybersecurity hindi, web security audit, gkhackter, devsecops india, ethical hacking shorts"
+  },
+  "instagram": {
+    "ig_user_id": "29161770546783780",
+    "caption": "तुम्हारी वेबसाइट के एक अनसैफ़ सर्च या लॉगिन बॉक्स से पूरा डेटाबेस लीक हो सकता है — Welcome to 100 Days Ethical Hacker, Day 1!\n\nजब डेवलपर्स यूज़र इनपुट को सीधे SQL क्वेरी से जोड़ देते हैं, तो अटैकर पासवर्ड गेस नहीं करता — वो ओपन-सोर्स SQLMap से टेबल्स, ईमेल्स और पासवर्ड हैश डंप कर सकता है (यही गलती 2023 के MOVEit Transfer CVSS 9.8 केस में हुई थी)।\n\nFix: हमेशा Parameterized Queries (Prepared Statements) यूज़ करें — फिर SQLMap डेटाबेस नहीं तोड़ सकता।\nDisclaimer: केवल अपने localhost या लिखित अनुमति वाली वेबसाइट पर ही टेस्ट करें।\n\nOfficial sqlmap.org, GitHub repo और पूरा Step-by-Step Guide लिंक बायो/डिस्क्रिप्शन में है।\n\nपूरा प्रैक्टिकल ट्यूटोरियल चाहिए तो कमेंट में VIDEO लिखो!\n1,000 Followers/Subscribers पूरे होते ही हम Dark Web सीरीज़ शुरू करेंगे — Follow @gkhackter!\n\n#100DaysEthicalHacker #EthicalHacking #CyberSecurity #SQLInjection #SQLMap #WebSecurity #OWASP #CodingIndia #DevelopersIndia #GKHACKTER"
+  },
+  "facebook": {
+    "page_id": "1270080059532814",
+    "title": "100 Days Ethical Hacker (Day 1): 1 Input Box se Database Leak & SQLMap Audit Fix",
+    "description": "100 Days Ethical Hacker — Day 1 (@gkhackter): janiye ek unsafe search ya login box se SQL Injection kaise hota hai, open-source tool SQLMap kaise kaam karta hai (MOVEit Transfer CVSS 9.8 real case ke saath), aur Parameterized Queries lagakar apni website ko kaise bachayein.\n\nStep-by-Step Safe Audit & Fix Guide:\nhttps://docs.google.com/document/d/1KyIR91s2JQFDSxWJrqscT_k6KFY6ZXxVXwIBrocuTjQ/edit\n\nOfficial Tool & Sources (checked 30 Nov 2026):\n- sqlmap.org\n- github.com/sqlmapproject/sqlmap\n- NVD CVE-2023-34362\n- OWASP SQL Injection Prevention Cheat Sheet\n\nPoora practical video chahiye to comment mein VIDEO likhein!\n#100DaysEthicalHacker #EthicalHacking #CyberSecurity #SQLMap #SQLInjection #GKHACKTER"
+  }
+}
