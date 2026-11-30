@@ -1,53 +1,12 @@
-MODE: shape
-== tools/list == ['COMPOSIO_GET_TOOL_SCHEMAS', 'COMPOSIO_MANAGE_CONNECTIONS', 'COMPOSIO_MULTI_EXECUTE_TOOL', 'COMPOSIO_PROXY_EXECUTE', 'COMPOSIO_REMOTE_BASH_TOOL', 'COMPOSIO_REMOTE_WORKBENCH', 'COMPOSIO_SEARCH_TOOLS', 'COMPOSIO_SUBMIT_FEEDBACK', 'COMPOSIO_WAIT_FOR_CONNECTIONS', 'COMPOSIO_MANAGE_SKILL', 'COMPOSIO_SEARCH_SKILLS', 'COMPOSIO_USE_SKILL']
+MODE: retrieve
+== GET_TOOL_SCHEMAS ==
+{"successful":true,"data":{"success":true,"tool_schemas":{"CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE":{"toolkit":"CUSTOM_GK","tool_slug":"CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE","description":"Generate a Hindi/English voiceover with the connected ElevenLabs account and return ElevenLabs' history_item_id so the MP3 can be pulled straight into Google Drive without touching Supabase Storage. Set store=true only if you also want a permanent Supabase URL.","input_schema":{"type":"object","required":["text"],"properties":{"slug":{"type":"string","description":"Episode slug, used only when store=true"},"text":{"type":"string","description":"Exact script text to convert to speech"},"store":{"type":"boolean","description":"Upload the MP3 to Supabase Storage as well. Default false: only history_item_id is returned."},"model_id":{"type":"string","description":"Optional model_id (default: eleven_multilingual_v2)"},"voice_id":{"type":"string","description":"Optional ElevenLabs voice_id override"},"account_label":{"type":"string","description":"Optional specific ElevenLabs account label"}}}},"CUSTOM_GK_ELEVENLABS_GET_AUDIO":{"toolkit":"CUSTOM_GK","tool_slug":"CUSTOM_GK_ELEVENLABS_GET_AUDIO","description":"Fetch the finished MP3 for an ElevenLabs history_item_id and return it as base64 (or as a permanent Supabase URL when store=true). Use this to move audio into Google Drive without any Supabase Storage round trip.","input_schema":{"type":"object","required":["history_item_id"],"properties":{"slug":{"type":"string","description":"File slug, used only when store=true"},"store":{"type":"boolean","description":"Upload to Supabase Storage and return a permanent URL instead of base64. Default false."},"account_label":{"type":"string","description":"Optional specific ElevenLabs account label"},"history_item_id":{"type":"string","description":"history_item_id returned by elevenlabs_generate_and_store"}}}}}},"error":null,"log_id":"log_hFo6bhR6Z50V"}
 
-== GENERATE_AND_STORE (short test) ==
-{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"account_used":"ram","history_item_id":"frKsPOIt1QAOy02B3WzB","model_id":"eleven_v4","next_step":"Call elevenlabs_get_audio with history_item_id \"frKsPOIt1QAOy02B3WzB\" to get the MP3 bytes for Google Drive.","permanent_mp3_url":null,"request_id":"92ABQeqt4zz6PZElQdRg","status":"success","stored":false,"voice_id":"PGnJCOJM679NpBwi71JI"}},"tool_slug":"CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_DXZQXlKrdz3U"}
+== GET_AUDIO store=true: CUSTOM_GK_ELEVENLABS_GET_AUDIO {"history_item_id": "frKsPOIt1QAOy02B3WzB", "store": true} ==
+{"successful":false,"data":{"results":[{"response":{"successful":false,"data":{},"error":"MCP tool error: ElevenLabs history fetch failed (403): {\"detail\":{\"type\":\"authorization_error\",\"code\":\"forbidden\",\"message\":\"OAuth token does not have required permissions: speech_history_read\",\"status\":\"forbidden\",\"request_id\":\"de24e3a3f1d75c25709907173d049b01\"}}"},"error":"MCP tool error: ElevenLabs history fetch failed (403): {\"detail\":{\"type\":\"authorization_error\",\"code\":\"forbidden\",\"message\":\"OAuth token does not have required permissions: speech_history_read\",\"status\":\"forbidden\",\"request_id\":\"de24e3a3f1d75c25709907173d049b01\"}}","tool_slug":"CUSTOM_GK_ELEVENLABS_GET_AUDIO","index":0}],"total_count":1,"success_count":0,"error_count":1},"error":"1 out of 1 tools failed","log_id":"log_9S_oZG0GfRQY"}
 
--- structure --
-successful = True
-data: dict
-  results: list
-    [1 items]
-      response: dict
-        successful = True
-        data: dict
-          account_used = ram
-          history_item_id = frKsPOIt1QAOy02B3WzB
-          model_id = eleven_v4
-          next_step = Call elevenlabs_get_audio with history_item_id "frKsPOIt1QAOy02B3WzB" to get the MP3 bytes for Google Drive.
-          permanent_mp3_url = None
-          request_id = 92ABQeqt4zz6PZElQdRg
-          status = success
-          stored = False
-          voice_id = PGnJCOJM679NpBwi71JI
-      tool_slug = CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE
-      index = 0
-  total_count = 1
-  success_count = 1
-  error_count = 0
-error = None
-log_id = log_DXZQXlKrdz3U
-
-history_item_id: frKsPOIt1QAOy02B3WzB
-
-== GET_AUDIO ==
-{"successful":false,"data":{"results":[{"response":{"successful":false,"data":{},"error":"MCP tool error: ElevenLabs history fetch failed (403): {\"detail\":{\"type\":\"authorization_error\",\"code\":\"forbidden\",\"message\":\"OAuth token does not have required permissions: speech_history_read\",\"status\":\"forbidden\",\"request_id\":\"323e82932ba20ae66808ad29b0b1a34a\"}}"},"error":"MCP tool error: ElevenLabs history fetch failed (403): {\"detail\":{\"type\":\"authorization_error\",\"code\":\"forbidden\",\"message\":\"OAuth token does not have required permissions: speech_history_read\",\"status\":\"forbidden\",\"request_id\":\"323e82932ba20ae66808ad29b0b1a34a\"}}","tool_slug":"CUSTOM_GK_ELEVENLABS_GET_AUDIO","index":0}],"total_count":1,"success_count":0,"error_count":1},"error":"1 out of 1 tools failed","log_id":"log_ICUj94QN6O6D"}
-
--- structure --
-successful = False
-data: dict
-  results: list
-    [1 items]
-      response: dict
-        successful = False
-        data: dict
-        error = MCP tool error: ElevenLabs history fetch failed (403): {"detail":{"type":"authorization_error","code":"forbidden","message":"OAuth token does not have required 
-      error = MCP tool error: ElevenLabs history fetch failed (403): {"detail":{"type":"authorization_error","code":"forbidden","message":"OAuth token does not have required 
-      tool_slug = CUSTOM_GK_ELEVENLABS_GET_AUDIO
-      index = 0
-  total_count = 1
-  success_count = 0
-  error_count = 1
-error = 1 out of 1 tools failed
-log_id = log_ICUj94QN6O6D
+== GENERATE store=true: CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE {"text": "\u092f\u0939 \u0926\u0942\u0938\u0930\u093e \u091b\u094b\u091f\u093e \u091f\u0947\u0938\u094d\u091f \u0939\u0948\u0964", "model_id": "eleven_v4", "voi ==
+{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"account_used":"ram","history_item_id":"gk3kgzkUYIr58rvExlcK","model_id":"eleven_v4","next_step":"Call elevenlabs_get_audio with history_item_id \"gk3kgzkUYIr58rvExlcK\" to get the MP3 bytes for Google Drive.","permanent_mp3_url":"https://mynmvwgrpuhodigffofw.supabase.co/storage/v1/object/public/voiceovers/fa3e173d-90c1-4cf9-9b40-aacc0fde3d56/gk3kgzkUYIr58rvExlcK-1796059166172.mp3","request_id":"95MMb5ikHaK5cVZIrL4b","status":"success","stored":true,"voice_id":"PGnJCOJM679NpBwi71JI"}},"tool_slug":"CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_ebPXmjVUyBMo"}
+  MATCH "permanent_mp3_url"\s*:\s*"( -> https://mynmvwgrpuhodigffofw.supabase.co/storage/v1/object/public/voiceovers/fa3e173d-90c1-4cf9-9b40-aacc0fde3d56/gk3kgzkUYIr58rvExlcK-1796059166172.mp3
+  MATCH "history_item_id"\s*:\s*"([^ -> gk3kgzkUYIr58rvExlcK
+  MATCH https://[^"\s]{20,}\.mp3 -> https://mynmvwgrpuhodigffofw.supabase.co/storage/v1/object/public/voiceovers/fa3e173d-90c1-4cf9-9b40-aacc0fde3d56/gk3kgzkUYIr58rvExlcK-1796059166172.mp3
