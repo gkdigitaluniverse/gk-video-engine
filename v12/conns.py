@@ -29,9 +29,26 @@ def call(name,args):
     return ""
 init()
 jobs=[
- ("YOUTUBE_LIST_CHANNEL_VIDEOS",{"maxResults":6,"part":"snippet,status"}),
- ("INSTAGRAM_GET_USER_INFO",{}),
- ("FACEBOOK_LIST_MANAGED_PAGES",{}),
+ ("YOUTUBE_LIST_CHANNEL_VIDEOS",{"mine":True,"maxResults":6,"part":"snippet,status"}),
+ ("INSTAGRAM_GET_IG_USER_MEDIA",{"ig_user_id":"29161770546783780","limit":8}),
+ ("FACEBOOK_GET_PAGE_POSTS",{"page_id":"1270080059532814","limit":8}),
 ]
 out=call("COMPOSIO_MULTI_EXECUTE_TOOL",{"tools":[{"tool_slug":s_,"arguments":a} for s_,a in jobs]})
-print(out[:3500])
+try:
+    j=json.loads(out)
+    for r in j["data"]["results"]:
+        slug=r.get("tool_slug")
+        resp=(r.get("response") or {}).get("data") or {}
+        print("\n=====",slug)
+        if slug=="YOUTUBE_LIST_CHANNEL_VIDEOS":
+            for it in (resp.get("items") or [])[:6]:
+                sn=it.get("snippet",{}); st=it.get("status",{})
+                print("  ", sn.get("publishedAt"), st.get("privacyStatus"), "|", sn.get("title","")[:60], "|", it.get("id"))
+        elif slug=="INSTAGRAM_GET_IG_USER_MEDIA":
+            for it in (resp.get("data") or [])[:8]:
+                print("  ", it.get("timestamp"), it.get("media_type"), "|", (it.get("caption") or "")[:50].replace("\n"," "))
+        else:
+            for it in (resp.get("data") or [])[:8]:
+                print("  ", it.get("created_time"), "|", (it.get("message") or "")[:50].replace("\n"," "))
+except Exception as e:
+    print("PARSE ERR", str(e)[:100]); print(out[:2000])
