@@ -1,3 +1,3 @@
-SCHEMA: {"successful":true,"data":{"success":true,"tool_schemas":{"COMPOSIO_MANAGE_CONNECTIONS":{"toolkit":"COMPOSIO","tool_slug":"COMPOSIO_MANAGE_CONNECTIONS","description":"\nCreate or manage connections to user's apps. Returns a branded authentication link that works for OAuth, API keys, and all other auth types.\n\nCall policy:\n- First call COMPOSIO_SEARCH_TOOLS for the user's query.\n- If COMPOSIO_SEARCH_TOOLS indicates there is no active connection for a toolkit, call COMPOSIO_MANAGE_CONNECTIONS with the exact toolkit name(s) returned.\n- Use exact toolkit slugs returned by COMPOSIO_SEARCH_TOOLS; never invent toolkit names.\n- NEVER execute any toolkit tool without an ACTIVE connection.\n\nTool Behavior:\n- If a connection is Active, the tool returns the connection details. Always use this to verify connection status and fetch metadata.\n- If a connection is not Active, returns a authenti
-
-LIST: {"successful":false,"data":{},"error":"Invalid request for COMPOSIO_MANAGE_CONNECTIONS: Validation error: Required at \"toolkits\"","log_id":"log_224l41bWlGtp"}
+message -> All connections have been initiated and are pending completion
+results -> ['buffer', 'youtube', 'instagram', 'facebook', 'googledrive', 'dropbox']
+summary -> ['total_toolkits', 'active_connections', 'initiated_connections', 'failed_connections']
