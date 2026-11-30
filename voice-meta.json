@@ -1,0 +1,13 @@
+{
+  "voice_id": "PGnJCOJM679NpBwi71JI",
+  "model_id": "eleven_v4",
+  "history_item_id": "F6sCHLpOrKGWywuzzAv6",
+  "duration_sec": 67.52,
+  "account_used": "ram",
+  "slug": "day-01-sql-injection-sqlmap",
+  "chars": 1054,
+  "bytes": 1081303,
+  "output_format": "mp3 (gateway default)",
+  "source": "mcp-gateway / custom_gk / elevenlabs_generate_and_store",
+  "generated_at": "2026-11-30T17:20:56Z"
+}
