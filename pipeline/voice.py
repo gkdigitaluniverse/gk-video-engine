@@ -1,228 +1,107 @@
 #!/usr/bin/env python3
-"""
-GK HACKTER — pipeline/GENERATE_VOICE
-Agent 2 (Indus) role: read 02-script text -> ElevenLabs eleven_v4 (Aarush) -> audio.mp3 + voice-meta
+"""GENERATE_VOICE — Agent 2 (Indus), GK HACKTER pipeline.
 
-Runs inside GitHub Actions (runner has the network + secrets).
-Sandbox internet is blocked, so nothing here is ever run locally.
+02-script text -> mcp-gateway (Composio custom_gk) -> ElevenLabs eleven_v4 / Aarush
+-> audio.mp3 + voice-meta.json in the repo, then the agent moves them to Drive.
 
-Outputs (repo root, picked up by the commit step):
-  audio.mp3        the narration, mp3_44100_128
-  voice-meta.json  voice_id, model_id, history_item_id, duration_sec, account_used
-  pipeline/RUN.txt is produced by the workflow shell redirect.
+Why the gateway: the repo's own ELEVEN_KEY_1/2 are free-tier accounts and ElevenLabs
+refuses library voices (Aarush) on free tier (HTTP 402), and the second key is flagged
+(HTTP 401). The gateway's connected account ("ram") generates eleven_v4 fine.
+
+Why store=true: GET_AUDIO is 403 on this OAuth token ("speech_history_read" missing),
+so the history endpoint cannot return bytes. store=true hands back a public MP3 URL
+which we download immediately; Drive stays the home of the audio.
 """
+import json
 import os
 import re
-import json
 import subprocess
 import time
 
 import requests
 
-API = "https://api.elevenlabs.io/v1"
+from mcp import MCP
+
 VOICE_ID = os.environ.get("VOICE_ID", "PGnJCOJM679NpBwi71JI")
-KEYS = [k for k in (os.environ.get("K1"), os.environ.get("K2")) if k]
+MODEL = os.environ.get("MODEL_ID", "eleven_v4")
 SCRIPT_PATH = os.environ.get("SCRIPT_PATH", "pipeline/script.txt")
-
-# eleven_v4 first (official emotion tags), then v3, then the tag-less fallback.
-MODELS = ["eleven_v4", "eleven_v3", "eleven_multilingual_v2"]
-
-TAG_RE = re.compile(r"\[[^\]]{1,24}\]")
+SLUG = os.environ.get("SLUG", "day-01-sql-injection-sqlmap")
+GEN = "CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE"
 
 
 def log(*a):
     print(*a, flush=True)
 
 
-def strip_tags(text: str) -> str:
-    """eleven_multilingual_v2 would read the [tags] out loud."""
-    out = TAG_RE.sub(" ", text)
-    out = re.sub(r"\s+", " ", out).strip()
-    return out
-
-
-def duration(path: str) -> float:
+def duration(path):
     try:
         r = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "default=nw=1:nk=1", path],
-            capture_output=True, text=True, timeout=60,
-        )
+            capture_output=True, text=True, timeout=60)
         return round(float((r.stdout or "0").strip() or 0), 2)
     except Exception as e:
         log("ffprobe failed:", e)
         return 0.0
 
 
-def tts(key: str, voice: str, model: str, text: str):
-    h = {"xi-api-key": key, "Content-Type": "application/json",
-         "Accept": "audio/mpeg"}
-    body = {
-        "text": text,
-        "model_id": model,
-        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8,
-                           "style": 0.35, "use_speaker_boost": True},
-    }
-    t0 = time.time()
-    r = requests.post(f"{API}/text-to-speech/{voice}",
-                      headers=h, json=body, timeout=280,
-                      params={"output_format": "mp3_44100_128"})
-    log(f"  TTS model={model} voice={voice} -> HTTP {r.status_code} "
-        f"bytes={len(r.content)} {time.time()-t0:.1f}s")
-    if r.status_code != 200:
-        log("   body:", r.text[:400].replace("\n", " "))
-    return r
-
-
-def resolve_voice(key: str):
-    """Aarush is a shared-library voice; add it to this account if TTS 4xx's."""
-    h = {"xi-api-key": key}
-    r = requests.get(f"{API}/voices", headers=h, timeout=120)
-    if r.status_code == 200:
-        for v in r.json().get("voices", []):
-            if v.get("voice_id") == VOICE_ID:
-                log("  voice already in library:", VOICE_ID)
-                return VOICE_ID
-    s = requests.get(f"{API}/shared-voices", headers=h,
-                     params={"search": "aarush", "page_size": 40}, timeout=120)
-    log("  shared-voices HTTP", s.status_code)
-    owner = None
-    if s.status_code == 200:
-        for v in s.json().get("voices", []):
-            log("   ", v.get("voice_id"), "| pub=", v.get("public_owner_id"),
-                "|", v.get("name"))
-            if v.get("voice_id") == VOICE_ID:
-                owner = v.get("public_owner_id")
-    if owner:
-        a = requests.post(f"{API}/voices/add/{owner}/{VOICE_ID}", headers=h,
-                          json={"new_name": "Aarush"}, timeout=120)
-        log("  voices/add HTTP", a.status_code, a.text[:200])
-        if a.status_code == 200:
-            return a.json().get("voice_id")
-    return None
-
-
-def composio_probe():
-    """Best-effort: can the runner push files straight into Drive via the
-    mcp-gateway (Composio)? Never fails the job."""
-    ck = os.environ.get("CK")
-    if not ck:
-        log("COMPOSIO: no key, skipped")
-        return
-    url = "https://connect.composio.dev/mcp"
-    h = {"Authorization": f"Bearer {ck}", "Content-Type": "application/json",
-         "Accept": "application/json, text/event-stream"}
-    s = requests.Session()
+def payload(raw):
+    """Pull data.results[0].response.data out of the MULTI_EXECUTE envelope."""
     try:
-        r = s.post(url, headers=h, json={"jsonrpc": "2.0", "id": 1,
-                                        "method": "initialize",
-                                        "params": {"protocolVersion": "2024-11-05",
-                                                   "capabilities": {},
-                                                   "clientInfo": {"name": "pipeline", "version": "1"}}},
-                   timeout=90)
-        sid = r.headers.get("mcp-session-id")
-        if sid:
-            h["mcp-session-id"] = sid
-        s.post(url, headers=h, json={"jsonrpc": "2.0", "method": "notifications/initialized"}, timeout=30)
-
-        def blobs(t):
-            out = []
-            for line in t.splitlines():
-                line = line.strip()
-                if line.startswith("data:"):
-                    try:
-                        out.append(json.loads(line[5:].strip()))
-                    except Exception:
-                        pass
-            if not out:
-                try:
-                    out.append(json.loads(t))
-                except Exception:
-                    pass
-            return out
-
-        def call(name, args, mid):
-            r = s.post(url, headers=h, json={"jsonrpc": "2.0", "id": mid, "method": "tools/call",
-                                             "params": {"name": name, "arguments": args}}, timeout=200)
-            for b in blobs(r.text):
-                if b.get("id") == mid:
-                    for c in ((b.get("result") or {}).get("content") or []):
-                        if c.get("type") == "text":
-                            return c.get("text", "")
-            return ""
-
-        out = call("COMPOSIO_SEARCH_TOOLS",
-                   {"query": "google drive upload file into folder", "session": {"generate_id": True}}, 2)
-        log("COMPOSIO search:", out[:1500])
-        out2 = call("COMPOSIO_MANAGE_CONNECTIONS",
-                    {"toolkits": ["googledrive", "google_drive", "elevenlabs"]}, 3)
-        log("COMPOSIO connections:", out2[:1200])
-    except Exception as e:
-        log("COMPOSIO probe failed:", str(e)[:200])
+        j = json.loads(raw)
+    except Exception:
+        return {}
+    try:
+        return j["data"]["results"][0]["response"]["data"] or {}
+    except Exception:
+        return {}
 
 
 def main():
     text = open(SCRIPT_PATH, encoding="utf-8").read().strip()
-    log("script chars:", len(text), "| voice:", VOICE_ID, "| keys:", len(KEYS))
-    if not KEYS:
-        log("FATAL: no ELEVEN_KEY_1/2 secret")
+    log("chars:", len(text), "| voice:", VOICE_ID, "| model:", MODEL, "| slug:", SLUG)
+
+    g = MCP()
+    t0 = time.time()
+    raw = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
+        "tool_slug": GEN,
+        "arguments": {"text": text, "model_id": MODEL, "voice_id": VOICE_ID,
+                      "slug": SLUG, "store": True}}]}, timeout=280)
+    d = payload(raw)
+    log(f"gateway {time.time()-t0:.1f}s ->", json.dumps(
+        {k: v for k, v in d.items() if k != "permanent_mp3_url"})[:600])
+
+    url = d.get("permanent_mp3_url") or ""
+    if not url:
+        log("no permanent_mp3_url; raw:", raw[:800])
         return 1
 
-    # 1. which models does this account actually expose?
-    try:
-        m = requests.get(f"{API}/models", headers={"xi-api-key": KEYS[0]}, timeout=90)
-        if m.status_code == 200:
-            log("models:", [x.get("model_id") for x in m.json()])
-        else:
-            log("models HTTP", m.status_code, m.text[:200])
-    except Exception as e:
-        log("models probe failed:", e)
-
-    # 2. TTS with model + voice fallbacks
-    resp = None
-    used_model = used_voice = used_key = None
-    voices = [VOICE_ID]
-    for key in KEYS:
-        for model in MODELS:
-            body_text = strip_tags(text) if model == "eleven_multilingual_v2" else text
-            for voice in voices:
-                r = tts(key, voice, model, body_text)
-                if r.status_code == 200 and len(r.content) > 20000:
-                    resp, used_model, used_voice, used_key = r, model, voice, key
-                    break
-                if r.status_code in (400, 404, 422) and voice == VOICE_ID:
-                    newv = resolve_voice(key)
-                    if newv and newv not in voices:
-                        voices.append(newv)
-            if resp:
-                break
-        if resp:
-            break
-
-    if not resp:
-        log("FATAL: every model/voice/key combination failed")
+    r = requests.get(url, timeout=280)
+    log("download HTTP", r.status_code, "bytes", len(r.content))
+    if r.status_code != 200 or len(r.content) < 20000:
+        log("download failed:", r.text[:300])
         return 1
+    if not r.content.startswith((b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")):
+        log("warning: first bytes are not MP3 framing:", r.content[:16])
 
-    open("audio.mp3", "wb").write(resp.content)
+    open("audio.mp3", "wb").write(r.content)
     dur = duration("audio.mp3")
-    hist = resp.headers.get("history-item-id") or resp.headers.get("x-history-item-id")
     meta = {
-        "voice_id": used_voice,
-        "model_id": used_model,
-        "history_item_id": hist,
+        "voice_id": d.get("voice_id", VOICE_ID),
+        "model_id": d.get("model_id", MODEL),
+        "history_item_id": d.get("history_item_id"),
         "duration_sec": dur,
-        "account_used": "ELEVEN_KEY_1" if used_key == KEYS[0] else "ELEVEN_KEY_2",
-        "slug": "day-01-sql-injection-sqlmap",
+        "account_used": d.get("account_used", "gateway"),
+        "slug": SLUG,
         "chars": len(text),
-        "bytes": len(resp.content),
-        "output_format": "mp3_44100_128",
+        "bytes": len(r.content),
+        "output_format": "mp3 (gateway default)",
+        "source": "mcp-gateway / custom_gk / elevenlabs_generate_and_store",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     json.dump(meta, open("voice-meta.json", "w"), indent=2)
-    log("SAVED audio.mp3", len(resp.content), "bytes |", dur, "sec")
+    log("SAVED audio.mp3", len(r.content), "bytes |", dur, "sec")
     log("VOICE-META:", json.dumps(meta))
-
-    composio_probe()
     return 0
 
 
