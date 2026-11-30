@@ -1,0 +1,22 @@
+SLUG: day-01-sql-injection-sqlmap
+VIDEO: https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4
+PREFLIGHT https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4 -> HTTP 206
+
+##### 1 YOUTUBE via Buffer #####
+{"data": {"createPost": {"__typename": "PostActionSuccess", "post": {"id": "6b0db90df42e292e9fb9ea06", "text": "100 Days Ethical Hacker — Day 1: ek unsafe search ya login input se hackers SQLMap ke zariye poora database kaise dump karte hain, aur Parameterized Queries lagakar apni website ko kaise surakshit karein.\n\nFull Step-by-Step Setup, Safe Local Lab & Code Fix Guide (Public Google Doc):\nhttps://docs.google.com/document/d/1KyIR91s2JQFDSxWJrqscT_k6KFY6ZXxVXwIBrocuTjQ/edit\n\nOfficial Open-Source Tool & Verified Sources (checked 30 Nov 2026):\n- sqlmap Official Website: sqlmap.org\n- sqlmap GitHub Repository: sqlmapproject/sqlmap\n- Download & Install Wiki: sqlmap Download and Update\n- OWASP SQL Injection Fix Guide: OWASP SQL Injection Prevention Cheat Sheet\n- Real-World Proof (MOVEit Transfer, CVSS 9.8 CRITICAL): CISA Advisory | NVD CVE-2023-34362\n\nQuick Commands (Authorized L
+
+##### 2 IG reel container -> PASS #####
+{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"id":"17936197878245148"}},"tool_slug":"INSTAGRAM_POST_IG_USER_MEDIA","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_olETFbzScdvR"}
+IG container: 17936197878245148
+
+##### 3 IG publish -> PASS #####
+{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"composio_execution_message":"Container reached FINISHED status after 37.7s (13 status checks)","id":"18119205206519532"}},"tool_slug":"INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_HO8-JyAN1l-S"}
+
+##### 4 FB video -> PASS #####
+{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"id":"1523197342960969"}},"tool_slug":"FACEBOOK_CREATE_VIDEO_POST","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_kS1g0Slxq0c-"}
+
+===== SUMMARY =====
+youtube: PUBLISHED
+instagram: PUBLISHED
+facebook: PUBLISHED
+SUMMARY_JSON {"slug": "day-01-sql-injection-sqlmap", "video_url": "https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4", "run_at_utc": "2026-11-30T17:57:32Z", "platforms": {"youtube": {"status": "PUBLISHED", "buffer_post_id": "6b0db90df42e292e9fb9ea06", "url": "https://www.youtube.com/@gkhackter", "note": "Buffer post created; YouTube video id resolves in Buffer"}, "instagram": {"status": "PUBLISHED", "media_id": "18119205206519532", "container_id": "17936197878245148", "url": "https://www.instagram.com/gkhackter/"}, "facebook": {"status": "PUBLISHED", "video_id": "1523197342960969", "url": "https://www.facebook.com/1523197342960969"}}}
