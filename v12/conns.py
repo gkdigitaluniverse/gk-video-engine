@@ -1,5 +1,7 @@
 import os, json, requests
+from datetime import datetime, timedelta, timezone
 K=os.environ["CK"]; URL="https://connect.composio.dev/mcp"
+ORG="6afe914c34b70aac8c250902"; IST=timezone(timedelta(hours=5,minutes=30))
 H={"Authorization":f"Bearer {K}","Content-Type":"application/json","Accept":"application/json, text/event-stream"}
 s=requests.Session()
 def blobs(t):
@@ -19,21 +21,29 @@ def init():
     if sid: H["mcp-session-id"]=sid
     s.post(URL,headers=H,json={"jsonrpc":"2.0","method":"notifications/initialized"},timeout=30)
 M=[10]
-def call(name,args):
+def gql(q):
     M[0]+=1; my=M[0]
-    r=s.post(URL,headers=H,json={"jsonrpc":"2.0","id":my,"method":"tools/call","params":{"name":name,"arguments":args}},timeout=280)
+    r=s.post(URL,headers=H,json={"jsonrpc":"2.0","id":my,"method":"tools/call","params":{"name":"COMPOSIO_PROXY_EXECUTE","arguments":{"toolkit_slug":"buffer","endpoint":"","method":"POST","body":{"query":q}}}},timeout=280)
     for b in blobs(r.text):
         if b.get("id")==my:
             for c in ((b.get("result") or {}).get("content") or []):
                 if c.get("type")=="text": return c.get("text","")
     return ""
+def d3(o):
+    try: return json.loads(o)["data"]["data"]["data"]
+    except Exception: return None
+
 init()
-out=call("COMPOSIO_SEARCH_TOOLS",{"query":"buffer youtube instagram facebook connected accounts status","limit":5})
-try:
-    j=json.loads(out)["data"]
-    for st in j.get("toolkit_connection_statuses",[]):
-        tk=st.get("toolkit"); act=st.get("has_active_connection")
-        accs=st.get("accounts") or []
-        print(f"{tk:12} active={act}  accounts={[a.get('id') for a in accs]}")
-except Exception:
-    print(out[:1500])
+d=d3(gql('query { posts(first: 100, input: {organizationId: "%s"}) { edges { node { id dueAt status channelService error text } } } }' % ORG))
+if d and isinstance(d.get("posts"),dict):
+    rows=[]
+    for e in d["posts"]["edges"]:
+        n=e["node"]; due=n.get("dueAt")
+        if not due: continue
+        dt=datetime.fromisoformat(due.replace("Z","+00:00")).astimezone(IST)
+        if dt.strftime("%Y-%m-%d") >= "2026-11-29":
+            rows.append((dt.strftime("%Y-%m-%d %H:%M"), n.get("channelService"), n.get("status"), n.get("id"), (n.get("error") or "")[:60], (n.get("text") or "")[:35].replace("\n"," ")))
+    print("POSTS 29-30 Nov:")
+    for r in sorted(rows): print("  ", *r)
+else:
+    print("ERR", str(d)[:300])
