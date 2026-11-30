@@ -1,0 +1,15 @@
+script chars: 1054 | voice: PGnJCOJM679NpBwi71JI | keys: 2
+models: ['eleven_v4', 'eleven_v4_turbo', 'eleven_v3', 'eleven_v3_conversational', 'eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_turbo_v2_5', 'eleven_turbo_v2', 'eleven_flash_v2', 'eleven_english_sts_v2', 'eleven_multilingual_sts_v2']
+  TTS model=eleven_v4 voice=PGnJCOJM679NpBwi71JI -> HTTP 402 bytes=256 0.1s
+   body: {"detail":{"type":"payment_required","code":"paid_plan_required","message":"Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.","status":"payment_required","request_id":"768bef9813f88f246b0fb124a72bf7d6"}}
+  TTS model=eleven_v3 voice=PGnJCOJM679NpBwi71JI -> HTTP 402 bytes=256 0.1s
+   body: {"detail":{"type":"payment_required","code":"paid_plan_required","message":"Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.","status":"payment_required","request_id":"574cb5d44584113d1388d19b05fdcc0c"}}
+  TTS model=eleven_multilingual_v2 voice=PGnJCOJM679NpBwi71JI -> HTTP 402 bytes=256 0.1s
+   body: {"detail":{"type":"payment_required","code":"paid_plan_required","message":"Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.","status":"payment_required","request_id":"e37745b372f25516595e660ede8fdb4b"}}
+  TTS model=eleven_v4 voice=PGnJCOJM679NpBwi71JI -> HTTP 402 bytes=256 4.5s
+   body: {"detail":{"type":"payment_required","code":"paid_plan_required","message":"Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.","status":"payment_required","request_id":"557877c4cc2d3b0d7885510b7ec056cb"}}
+  TTS model=eleven_v3 voice=PGnJCOJM679NpBwi71JI -> HTTP 402 bytes=256 0.1s
+   body: {"detail":{"type":"payment_required","code":"paid_plan_required","message":"Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.","status":"payment_required","request_id":"662d67221a07e8b56b0544f59902196f"}}
+  TTS model=eleven_multilingual_v2 voice=PGnJCOJM679NpBwi71JI -> HTTP 401 bytes=289 0.1s
+   body: {"detail":{"status":"detected_unusual_activity","message":"Unusual activity has been detected on your account, so Free Tier access has been disabled. This can be triggered by using a proxy or VPN, or by creating multiple free accounts. Please upgrade to a paid subscription to continue."}}
+FATAL: every model/voice/key combination failed
