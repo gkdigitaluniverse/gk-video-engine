@@ -1,4 +1,13 @@
-== CONNECTED 401
-== TOOLKITS 401
-   count: 0
-   slugs: 
+MCP TOOLS: ['COMPOSIO_GET_TOOL_SCHEMAS', 'COMPOSIO_MANAGE_CONNECTIONS', 'COMPOSIO_MULTI_EXECUTE_TOOL', 'COMPOSIO_PROXY_EXECUTE', 'COMPOSIO_REMOTE_BASH_TOOL', 'COMPOSIO_REMOTE_WORKBENCH', 'COMPOSIO_SEARCH_TOOLS', 'COMPOSIO_SUBMIT_FEEDBACK', 'COMPOSIO_WAIT_FOR_CONNECTIONS', 'COMPOSIO_MANAGE_SKILL', 'COMPOSIO_SEARCH_SKILLS', 'COMPOSIO_USE_SKILL']
+
+--- youtube upload video
+{"successful":true,"data":{"results":[{"index":1,"use_case":"youtube upload video","execution_guidance":"IMPORTANT: Follow the recommended plan below. Extract steps before execution, adapt to your current context, execute sequentially with current_step parameter, and check known pitfalls to avoid errors.","recommended_plan_steps":["[Required] [Prerequisite]: Prepare a FileUploadable for YOUTUBE_MULTIPART_UPLOAD_VIDEO (videoFile.name, videoFile.mimetype, videoFile.s3key).","[Optional (if categoryId is required or unknown)] [Prerequisite]: Select a valid categoryId using YOUTUBE_LIST_VIDEO_CATEGORIES (prevents invalid-category errors).","[Required] [Prerequisite]: Confirm intended privacyStatu
+
+--- instagram post reel
+{"successful":true,"data":{"results":[{"index":1,"use_case":"instagram post reel","execution_guidance":"IMPORTANT: Follow the recommended plan below. Extract steps before execution, adapt to your current context, execute sequentially with current_step parameter, and check known pitfalls to avoid errors.","recommended_plan_steps":["[Optional (if publishing identity/eligibility unclear)] [Prerequisite]: Validate publish-capable context using INSTAGRAM_GET_USER_INFO (must be Business/Creator) and capture ig_user_id.","[Required] [Prerequisite]: Prepare a stable video input for INSTAGRAM_POST_IG_USER_MEDIA (prefer direct-download HTTPS MP4 video_url without redirects/querystrings, otherwise use 
+
+--- facebook page post
+{"successful":true,"data":{"results":[{"index":1,"use_case":"facebook page post","execution_guidance":"IMPORTANT: Follow the recommended plan below. Extract steps before execution, adapt to your current context, execute sequentially with current_step parameter, and check known pitfalls to avoid errors.","recommended_plan_steps":["[Optional (if destination Page identifier is unknown)] [Prerequisite]: Find a manageable Page using FACEBOOK_LIST_MANAGED_PAGES (paginate via data.paging.cursors.after).","[Optional (to reduce accidental near-duplicates)] [Prerequisite]: Review recent Page items using FACEBOOK_GET_PAGE_POSTS (cursor pagination) and adjust copy/timing if needed.","[Required] [Prerequ
+
+--- buffer schedule
+{"successful":true,"data":{"results":[{"index":1,"use_case":"buffer schedule","execution_guidance":"Found 7 tools for this query. Look at the schemas to know how to use them.","primary_tool_slugs":["BUFFER_PUBLISH_POSTS","BUFFER_LIST_POSTS","BUFFER_LIST_IDEA_GROUPS"],"related_tool_slugs":["BUFFER_GET_ACCOUNT_CONTEXT","BUFFER_LIST_IDEAS","BUFFER_DELETE_POST","BUFFER_CREATE_IDEA"],"toolkits":["buffer"]}],"toolkit_connection_statuses":[{"toolkit":"buffer","description":"Buffer is a social media management platform for planning, creating, scheduling, and publishing content across connected channels.","has_active_connection":true,"accounts":[{"id":"buffer_cheer-vitis","status":"ACTIVE","created_a
