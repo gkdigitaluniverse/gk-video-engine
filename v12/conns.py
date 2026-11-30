@@ -28,11 +28,10 @@ def call(name,args):
                 if c.get("type")=="text": return c.get("text","")
     return ""
 init()
-for q in ["youtube list my channel videos","instagram get user media recent posts","facebook get page posts"]:
-    out=call("COMPOSIO_SEARCH_TOOLS",{"query":q,"limit":2})
-    try:
-        j=json.loads(out)["data"]
-        for r in j.get("results",[])[:2]:
-            print(q[:28], "->", r.get("primary_tool_slugs"), "|", (r.get("related_tool_slugs") or [])[:4])
-    except Exception:
-        print("ERR", out[:200])
+jobs=[
+ ("YOUTUBE_LIST_CHANNEL_VIDEOS",{"maxResults":6,"part":"snippet,status"}),
+ ("INSTAGRAM_GET_USER_INFO",{}),
+ ("FACEBOOK_LIST_MANAGED_PAGES",{}),
+]
+out=call("COMPOSIO_MULTI_EXECUTE_TOOL",{"tools":[{"tool_slug":s_,"arguments":a} for s_,a in jobs]})
+print(out[:3500])
