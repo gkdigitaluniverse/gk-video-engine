@@ -34,6 +34,7 @@ jobs:
           CK: ${{ secrets.COMPOSIO_KEY }}
           VOICE_ID: PGnJCOJM679NpBwi71JI
           SCRIPT_PATH: pipeline/script.txt
+          SLUG: day-02-git-secrets-trufflehog
         run: |
           python pipeline/stage.py > pipeline/RUN.txt 2>&1 || true
           tail -40 pipeline/RUN.txt
