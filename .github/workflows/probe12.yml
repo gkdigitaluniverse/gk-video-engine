@@ -1,0 +1,52 @@
+name: eleven-ac2-balance
+on:
+  push:
+    paths: ["probe12/**"]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Find subscription tool name and read balance
+        env:
+          CK: ${{ secrets.COMPOSIO_KEY }}
+        run: |
+          exec > ELEVEN-BALANCE.txt 2>&1
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "pipeline")
+          from mcp import MCP
+          g = MCP()
+          def call(tool, lab):
+              r = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
+                  "tool_slug": "CUSTOM_GK_CALL_CONNECTOR_MCP",
+                  "arguments": {"connector_slug": "elevenlabs", "tool_name": tool,
+                                "arguments": {}, "account_label": lab}}],
+                  "sync_response_to_workbench": False}, timeout=180)
+              try:
+                  j = json.loads(r)
+                  inner = j["data"]["results"][0]["response"]["data"]
+              except Exception:
+                  inner = r[:300]
+              return json.dumps(inner)[:500]
+          for tool in ("user_subscription", "subscription_get", "user_info",
+                       "user_get_info", "usage_get", "user_usage"):
+              out = call(tool, "ac2")
+              print(f"[ac2] {tool}: {out}")
+              if "Unknown tool" not in out:
+                  print(f"[ram] {tool}: {call(tool, 'ram')}")
+                  break
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f ELEVEN-BALANCE.txt || true
+          git commit -m "probe: ac2 balance" || true
+          git pull --rebase -q origin main || true
+          git push || true
