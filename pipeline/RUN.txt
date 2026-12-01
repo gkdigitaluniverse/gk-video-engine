@@ -1,6 +1,6 @@
 MODE: voice
 chars: 1098 | voice: PGnJCOJM679NpBwi71JI | model: eleven_v4 | slug: day-02-git-secrets-trufflehog
-gateway 41.3s [label ac3] -> {"account_used": "ac3", "history_item_id": "7xOpnfBQKtebwdTkERGO", "model_id": "eleven_v4", "next_step": "Call elevenlabs_get_audio with history_item_id \"7xOpnfBQKtebwdTkERGO\" to get the MP3 bytes for Google Drive.", "request_id": "7t0lwz73yjL8ZUaM9Yta", "status": "success", "stored": true, "voice_id": "PGnJCOJM679NpBwi71JI"}
-download HTTP 200 bytes 1130204
-SAVED audio.mp3 1130204 bytes | 70.56 sec
-VOICE-META: {"voice_id": "PGnJCOJM679NpBwi71JI", "model_id": "eleven_v4", "history_item_id": "7xOpnfBQKtebwdTkERGO", "duration_sec": 70.56, "account_used": "ac3", "slug": "day-02-git-secrets-trufflehog", "chars": 1098, "bytes": 1130204, "output_format": "mp3 (gateway default)", "source": "mcp-gateway / custom_gk / elevenlabs_generate_and_store", "generated_at": "2026-12-01T12:43:30Z"}
+gateway 34.6s [label ac3] -> {"account_used": "ac3", "history_item_id": "zcTtTe2CPfbSGrqp7ov8", "model_id": "eleven_v4", "next_step": "Call elevenlabs_get_audio with history_item_id \"zcTtTe2CPfbSGrqp7ov8\" to get the MP3 bytes for Google Drive.", "request_id": "XBmnNMwrK99Bp4znPrvl", "status": "success", "stored": true, "voice_id": "PGnJCOJM679NpBwi71JI"}
+download HTTP 200 bytes 1142743
+SAVED audio.mp3 1142743 bytes | 71.36 sec
+VOICE-META: {"voice_id": "PGnJCOJM679NpBwi71JI", "model_id": "eleven_v4", "history_item_id": "zcTtTe2CPfbSGrqp7ov8", "duration_sec": 71.36, "account_used": "ac3", "slug": "day-02-git-secrets-trufflehog", "chars": 1098, "bytes": 1142743, "output_format": "mp3 (gateway default)", "source": "mcp-gateway / custom_gk / elevenlabs_generate_and_store", "generated_at": "2026-12-01T14:08:23Z"}

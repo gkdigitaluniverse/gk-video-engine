@@ -1,13 +1,13 @@
 {
   "voice_id": "PGnJCOJM679NpBwi71JI",
   "model_id": "eleven_v4",
-  "history_item_id": "7xOpnfBQKtebwdTkERGO",
-  "duration_sec": 70.56,
+  "history_item_id": "zcTtTe2CPfbSGrqp7ov8",
+  "duration_sec": 71.36,
   "account_used": "ac3",
   "slug": "day-02-git-secrets-trufflehog",
   "chars": 1098,
-  "bytes": 1130204,
+  "bytes": 1142743,
   "output_format": "mp3 (gateway default)",
   "source": "mcp-gateway / custom_gk / elevenlabs_generate_and_store",
-  "generated_at": "2026-12-01T12:43:30Z"
+  "generated_at": "2026-12-01T14:08:23Z"
 }
