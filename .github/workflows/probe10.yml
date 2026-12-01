@@ -1,0 +1,37 @@
+name: gk-list-services
+on:
+  push:
+    paths: ["probe10/**"]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: List GK connector bridge accounts
+        env:
+          CK: ${{ secrets.COMPOSIO_KEY }}
+        run: |
+          exec > GK-SERVICES.txt 2>&1
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "pipeline")
+          from mcp import MCP
+          g = MCP()
+          raw = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
+              "tool_slug": "CUSTOM_GK_LIST_CONNECTED_SERVICES", "arguments": {}}],
+              "sync_response_to_workbench": False}, timeout=200)
+          print(raw[:4000])
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f GK-SERVICES.txt || true
+          git commit -m "probe: gk connected services" || true
+          git pull --rebase -q origin main || true
+          git push || true
