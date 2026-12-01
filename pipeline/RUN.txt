@@ -1,6 +1,4 @@
 MODE: voice
-chars: 1054 | voice: PGnJCOJM679NpBwi71JI | model: eleven_v4 | slug: day-01-sql-injection-sqlmap
-gateway 27.1s -> {"account_used": "ram", "history_item_id": "6TtCtejLU0lzaObYI5uG", "model_id": "eleven_v4", "next_step": "Call elevenlabs_get_audio with history_item_id \"6TtCtejLU0lzaObYI5uG\" to get the MP3 bytes for Google Drive.", "request_id": "jwQ5DmC93AQL8iIBFYnv", "status": "success", "stored": true, "voice_id": "PGnJCOJM679NpBwi71JI"}
-download HTTP 200 bytes 1076287
-SAVED audio.mp3 1076287 bytes | 67.2 sec
-VOICE-META: {"voice_id": "PGnJCOJM679NpBwi71JI", "model_id": "eleven_v4", "history_item_id": "6TtCtejLU0lzaObYI5uG", "duration_sec": 67.2, "account_used": "ram", "slug": "day-01-sql-injection-sqlmap", "chars": 1054, "bytes": 1076287, "output_format": "mp3 (gateway default)", "source": "mcp-gateway / custom_gk / elevenlabs_generate_and_store", "generated_at": "2026-11-30T17:58:15Z"}
+chars: 1098 | voice: PGnJCOJM679NpBwi71JI | model: eleven_v4 | slug: day-02-git-secrets-trufflehog
+gateway 8.7s -> {}
+no permanent_mp3_url; raw: {"successful":false,"data":{"results":[{"response":{"successful":false,"data":{},"error":"MCP tool error: ElevenLabs error (401): {\"detail\":{\"type\":\"invalid_request\",\"code\":\"quota_exceeded\",\"message\":\"This request exceeds your quota of 10000. You have 0 credits remaining, while 1098 credits are required for this request.\",\"status\":\"quota_exceeded\",\"request_id\":\"e05730e72e54fa0d1dd281858c5aa92c\"}}"},"error":"MCP tool error: ElevenLabs error (401): {\"detail\":{\"type\":\"invalid_request\",\"code\":\"quota_exceeded\",\"message\":\"This request exceeds your quota of 10000. You have 0 credits remaining, while 1098 credits are required for this request.\",\"status\":\"quota_exceeded\",\"request_id\":\"e05730e72e54fa0d1dd281858c5aa92c\"}}","tool_slug":"CUSTOM_GK_ELEVENLABS_
