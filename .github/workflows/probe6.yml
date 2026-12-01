@@ -1,0 +1,38 @@
+name: eleven-accounts-list
+on:
+  push:
+    paths: ["probe6/**"]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: List accounts + schema
+        env:
+          CK: ${{ secrets.COMPOSIO_KEY }}
+        run: |
+          exec > ELEVEN-ACCOUNTS2.txt 2>&1
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "pipeline")
+          from mcp import MCP
+          g = MCP()
+          print("SCHEMA:", g.call("COMPOSIO_GET_TOOL_SCHEMAS", {"tool_slugs": ["COMPOSIO_MANAGE_CONNECTIONS"]}, timeout=120)[:2500])
+          for args in ({"toolkits": ["elevenlabs"], "action": "list"},
+                       {"action": "list"}):
+              print("="*30, args)
+              print(g.call("COMPOSIO_MANAGE_CONNECTIONS", args, timeout=180)[:2500])
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f ELEVEN-ACCOUNTS2.txt || true
+          git commit -m "probe: eleven accounts list" || true
+          git pull --rebase -q origin main || true
+          git push || true
