@@ -1,0 +1,65 @@
+name: eleven-credit-probe
+on:
+  push:
+    paths: ["probe4/**"]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Probe both ElevenLabs keys
+        env:
+          K1: ${{ secrets.ELEVEN_KEY_1 }}
+          K2: ${{ secrets.ELEVEN_KEY_2 }}
+          VID: "PGnJCOJM679NpBwi71JI"
+        run: |
+          exec > ELEVEN-CREDITS.txt 2>&1
+          python3 - <<'PY'
+          import os, json, requests
+          B="https://api.elevenlabs.io/v1"
+          VID=os.environ["VID"]
+          txt="यह एक छोटा टेस्ट है।"
+          for name in ("K1","K2"):
+              k=os.environ.get(name) or ""
+              print("="*40); print(name, "len", len(k))
+              if not k: print("missing"); continue
+              H={"xi-api-key":k}
+              try:
+                  s=requests.get(f"{B}/user/subscription",headers=H,timeout=60)
+                  print("subscription HTTP", s.status_code)
+                  if s.status_code==200:
+                      j=s.json()
+                      print("  tier:", j.get("tier"), "| used:", j.get("character_count"),
+                            "| limit:", j.get("character_limit"),
+                            "| remaining:", (j.get("character_limit") or 0)-(j.get("character_count") or 0))
+                  else:
+                      print("  ", s.text[:200])
+              except Exception as e: print("sub err", e)
+              try:
+                  v=requests.get(f"{B}/voices",headers=H,timeout=60)
+                  print("voices HTTP", v.status_code)
+                  if v.status_code==200:
+                      ids=[x.get("voice_id") for x in v.json().get("voices",[])]
+                      print("  count:", len(ids), "| has Aarush:", VID in ids)
+              except Exception as e: print("voices err", e)
+              try:
+                  r=requests.post(f"{B}/text-to-speech/{VID}",
+                      headers={"xi-api-key":k,"Content-Type":"application/json"},
+                      json={"text":txt,"model_id":"eleven_v4"},timeout=180)
+                  print("tts eleven_v4 HTTP", r.status_code, "bytes", len(r.content))
+                  if r.status_code!=200: print("  ", r.text[:250])
+              except Exception as e: print("tts err", e)
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f ELEVEN-CREDITS.txt || true
+          git commit -m "probe: eleven credits" || true
+          git pull --rebase -q origin main || true
+          git push || true
