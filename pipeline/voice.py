@@ -28,7 +28,7 @@ SCRIPT_PATH = os.environ.get("SCRIPT_PATH", "pipeline/script.txt")
 SLUG = os.environ.get("SLUG", "day-01-sql-injection-sqlmap")
 # GK Connector Bridge account labels, tried in order until one has credits.
 # ac2 and ram are the two connected ElevenLabs accounts (ram is usually empty).
-LABELS = [x.strip() for x in os.environ.get("ACCOUNT_LABELS", "ac2,ram").split(",") if x.strip()]
+LABELS = [x.strip() for x in os.environ.get("ACCOUNT_LABELS", "ac3,ac2,ram").split(",") if x.strip()]
 GEN = "CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE"
 
 
