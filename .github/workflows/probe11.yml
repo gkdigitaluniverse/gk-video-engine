@@ -1,0 +1,50 @@
+name: eleven-ac2-credits
+on:
+  push:
+    paths: ["probe11/**"]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Read ac2 + ram subscription state
+        env:
+          CK: ${{ secrets.COMPOSIO_KEY }}
+        run: |
+          exec > ELEVEN-AC2.txt 2>&1
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "pipeline")
+          from mcp import MCP
+          g = MCP()
+          print("##### CALL_CONNECTOR_MCP schema #####")
+          print(g.call("COMPOSIO_GET_TOOL_SCHEMAS", {"tool_slugs": ["CUSTOM_GK_CALL_CONNECTOR_MCP"]}, timeout=120)[:1200])
+          print("\n##### connector tools (elevenlabs / ac2) #####")
+          raw = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
+              "tool_slug": "CUSTOM_GK_LIST_CONNECTOR_TOOLS",
+              "arguments": {"connector_slug": "elevenlabs", "account_label": "ac2"}}],
+              "sync_response_to_workbench": False}, timeout=200)
+          print(raw[:2500])
+          for lab in ("ac2", "ram"):
+              print(f"\n##### subscription {lab} #####")
+              r = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
+                  "tool_slug": "CUSTOM_GK_CALL_CONNECTOR_MCP",
+                  "arguments": {"connector_slug": "elevenlabs",
+                                "tool_name": "get_user_subscription_info",
+                                "arguments": {}, "account_label": lab}}],
+                  "sync_response_to_workbench": False}, timeout=200)
+              print(r[:1200])
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f ELEVEN-AC2.txt || true
+          git commit -m "probe: ac2 credits" || true
+          git pull --rebase -q origin main || true
+          git push || true
