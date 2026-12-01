@@ -1,0 +1,44 @@
+name: eleven-account-labels
+on:
+  push:
+    paths: ["probe8/**"]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Discover account labels on custom_gk elevenlabs tool
+        env:
+          CK: ${{ secrets.COMPOSIO_KEY }}
+        run: |
+          exec > ELEVEN-LABELS.txt 2>&1
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "pipeline")
+          from mcp import MCP
+          g = MCP()
+          def call(label):
+              args = {"text": "टेस्ट", "model_id": "eleven_v4", "voice_id": "PGnJCOJM679NpBwi71JI", "store": False}
+              if label is not None:
+                  args["account_label"] = label
+              raw = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
+                  "tool_slug": "CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE",
+                  "arguments": args}], "sync_response_to_workbench": False}, timeout=200)
+              print(f"\n----- label={label!r} -----")
+              print(raw[:1200])
+          for lab in ["__invalid__", None]:
+              call(lab)
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f ELEVEN-LABELS.txt || true
+          git commit -m "probe: eleven account labels" || true
+          git pull --rebase -q origin main || true
+          git push || true
