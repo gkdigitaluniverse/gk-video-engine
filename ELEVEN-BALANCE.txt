@@ -1,0 +1,6 @@
+[ac2] user_subscription: {"error": {"code": -32602, "message": "Unknown tool: user_subscription"}, "id": 1, "jsonrpc": "2.0"}
+[ac2] subscription_get: {"error": {"code": -32602, "message": "Unknown tool: subscription_get"}, "id": 1, "jsonrpc": "2.0"}
+[ac2] user_info: {"error": {"code": -32602, "message": "Unknown tool: user_info"}, "id": 1, "jsonrpc": "2.0"}
+[ac2] user_get_info: {"error": {"code": -32602, "message": "Unknown tool: user_get_info"}, "id": 1, "jsonrpc": "2.0"}
+[ac2] usage_get: {"error": {"code": -32602, "message": "Unknown tool: usage_get"}, "id": 1, "jsonrpc": "2.0"}
+[ac2] user_usage: {"error": {"code": -32602, "message": "Unknown tool: user_usage"}, "id": 1, "jsonrpc": "2.0"}
