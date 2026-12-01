@@ -35,6 +35,7 @@ jobs:
           VOICE_ID: PGnJCOJM679NpBwi71JI
           SCRIPT_PATH: pipeline/script.txt
           SLUG: day-02-git-secrets-trufflehog
+          ACCOUNT_LABELS: ac2,ram
         run: |
           python pipeline/stage.py > pipeline/RUN.txt 2>&1
           tail -40 pipeline/RUN.txt

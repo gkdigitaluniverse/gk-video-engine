@@ -26,6 +26,9 @@ VOICE_ID = os.environ.get("VOICE_ID", "PGnJCOJM679NpBwi71JI")
 MODEL = os.environ.get("MODEL_ID", "eleven_v4")
 SCRIPT_PATH = os.environ.get("SCRIPT_PATH", "pipeline/script.txt")
 SLUG = os.environ.get("SLUG", "day-01-sql-injection-sqlmap")
+# GK Connector Bridge account labels, tried in order until one has credits.
+# ac2 and ram are the two connected ElevenLabs accounts (ram is usually empty).
+LABELS = [x.strip() for x in os.environ.get("ACCOUNT_LABELS", "ac2,ram").split(",") if x.strip()]
 GEN = "CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE"
 
 
@@ -62,14 +65,20 @@ def main():
     log("chars:", len(text), "| voice:", VOICE_ID, "| model:", MODEL, "| slug:", SLUG)
 
     g = MCP()
-    t0 = time.time()
-    raw = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
-        "tool_slug": GEN,
-        "arguments": {"text": text, "model_id": MODEL, "voice_id": VOICE_ID,
-                      "slug": SLUG, "store": True}}]}, timeout=280)
-    d = payload(raw)
-    log(f"gateway {time.time()-t0:.1f}s ->", json.dumps(
-        {k: v for k, v in d.items() if k != "permanent_mp3_url"})[:600])
+    d = {}
+    for label in LABELS:
+        t0 = time.time()
+        raw = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{
+            "tool_slug": GEN,
+            "arguments": {"text": text, "model_id": MODEL, "voice_id": VOICE_ID,
+                          "slug": SLUG, "store": True, "account_label": label}}]},
+            timeout=280)
+        d = payload(raw)
+        log(f"gateway {time.time()-t0:.1f}s [label {label}] ->", json.dumps(
+            {k: v for k, v in d.items() if k != "permanent_mp3_url"})[:600])
+        if d.get("permanent_mp3_url"):
+            break
+        log(f"label {label} failed; raw:", raw[:600])
 
     url = d.get("permanent_mp3_url") or ""
     if not url:
@@ -91,7 +100,7 @@ def main():
         "model_id": d.get("model_id", MODEL),
         "history_item_id": d.get("history_item_id"),
         "duration_sec": dur,
-        "account_used": d.get("account_used", "gateway"),
+        "account_used": d.get("account_used", label),
         "slug": SLUG,
         "chars": len(text),
         "bytes": len(r.content),
