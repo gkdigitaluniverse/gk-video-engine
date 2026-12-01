@@ -1,22 +1,26 @@
-SLUG: day-01-sql-injection-sqlmap
-VIDEO: https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4
-PREFLIGHT https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4 -> HTTP 206
+SLUG: day-02-git-secrets-trufflehog
+VIDEO: https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-02-git-secrets-trufflehog/day-02-git-secrets-trufflehog.mp4
+PREFLIGHT https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-02-git-secrets-trufflehog/day-02-git-secrets-trufflehog.mp4 -> HTTP 206
 
-##### 1 YOUTUBE via Buffer #####
-{"data": {"createPost": {"__typename": "PostActionSuccess", "post": {"id": "6b0db90df42e292e9fb9ea06", "text": "100 Days Ethical Hacker — Day 1: ek unsafe search ya login input se hackers SQLMap ke zariye poora database kaise dump karte hain, aur Parameterized Queries lagakar apni website ko kaise surakshit karein.\n\nFull Step-by-Step Setup, Safe Local Lab & Code Fix Guide (Public Google Doc):\nhttps://docs.google.com/document/d/1KyIR91s2JQFDSxWJrqscT_k6KFY6ZXxVXwIBrocuTjQ/edit\n\nOfficial Open-Source Tool & Verified Sources (checked 30 Nov 2026):\n- sqlmap Official Website: sqlmap.org\n- sqlmap GitHub Repository: sqlmapproject/sqlmap\n- Download & Install Wiki: sqlmap Download and Update\n- OWASP SQL Injection Fix Guide: OWASP SQL Injection Prevention Cheat Sheet\n- Real-World Proof (MOVEit Transfer, CVSS 9.8 CRITICAL): CISA Advisory | NVD CVE-2023-34362\n\nQuick Commands (Authorized L
+##### 1 YOUTUBE via Buffer (tags + thumbnail) #####
+{"errors": [{"message": "Variable \"$input\" got invalid value { title: \"GitHub से Deleted API Key आज भी Live चोरी होती है! TruffleHog Day 2 #Shorts\", categoryId: \"28\", privacy: \"public\", madeForKids: false, notifySubscribers: true, tags: [\"trufflehog\", \"git secret leak\", \"github api key leak\", \"ethical hacking hindi\", \"100 days ethical hacker\", \"cybersecurity hindi\", \"devsecops\", \"gkhackter\"], thumbnailUrl: \"https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-02-git-secrets-trufflehog/thumbnail.jpg\", containsSyntheticMedia: true } at \"input.metadata.youtube\"; Expected value of type \"YoutubePostMetadataInput\" not to include unknown field \"tags\", found: { title: \"GitHub से Deleted API Key आज भी Live चोरी होती है! TruffleHog Day 2 #Shorts\", categoryId: \"28\", privacy: \"public\", madeForKids: false, notifySubscribers: true, tags: [\"t
+Retrying YouTube post with base fields only (extras rejected)
+
+##### 1b YOUTUBE via Buffer (base fields) #####
+{"data": {"createPost": {"__typename": "PostActionSuccess", "post": {"id": "6b0ed47132b756e5b3ba38ba", "text": "GitHub par galti se push karke delete ki gayi API Keys aur Database passwords hackers TruffleHog se kaise dhoondhte hain aur live verify karte hain — aur apne repo ko turant kaise bachayein.\n\nStep-by-Step Guide (Public Google Doc):\nhttps://docs.google.com/document/d/1Dh_eVAewVg6PF0Rsh5fU7pb96AGBnpu-276oyHpWiT0/edit\n\nOfficial Tool & Verified Sources (checked 01 Dec 2026):\n- TruffleHog Official GitHub Repo: trufflesecurity/trufflehog\n- TruffleHog Releases & Checksums: GitHub Releases\n- TruffleHog CI Docs: Scanning in CI\n- 543,699 Live Credentials Study (Sep 2026): Truffle Security Research\n- Deleted / Oops Commits Analysis (Nov 2026): Truffle Security Blog\n\nQuick Commands (Own / Authorized Test System Only):\n- Install (macOS/Linux): brew install trufflehog\n- Audit y
 
 ##### 2 IG reel container -> PASS #####
-{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"id":"17936197878245148"}},"tool_slug":"INSTAGRAM_POST_IG_USER_MEDIA","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_olETFbzScdvR"}
-IG container: 17936197878245148
+{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"id":"17936416401245148"}},"tool_slug":"INSTAGRAM_POST_IG_USER_MEDIA","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_MzMNyf_sFb65"}
+IG container: 17936416401245148
 
 ##### 3 IG publish -> PASS #####
-{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"composio_execution_message":"Container reached FINISHED status after 37.7s (13 status checks)","id":"18119205206519532"}},"tool_slug":"INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_HO8-JyAN1l-S"}
+{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"composio_execution_message":"Container reached FINISHED status after 43.5s (15 status checks)","id":"17914955490309418"}},"tool_slug":"INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_IPkeqE5o9vR0"}
 
 ##### 4 FB video -> PASS #####
-{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"id":"1523197342960969"}},"tool_slug":"FACEBOOK_CREATE_VIDEO_POST","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_kS1g0Slxq0c-"}
+{"successful":true,"data":{"results":[{"response":{"successful":true,"data":{"id":"2578012606025383"}},"tool_slug":"FACEBOOK_CREATE_VIDEO_POST","index":0}],"total_count":1,"success_count":1,"error_count":0},"error":null,"log_id":"log_XM0xNcS5kqt6"}
 
 ===== SUMMARY =====
 youtube: PUBLISHED
 instagram: PUBLISHED
 facebook: PUBLISHED
-SUMMARY_JSON {"slug": "day-01-sql-injection-sqlmap", "video_url": "https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4", "run_at_utc": "2026-11-30T17:57:32Z", "platforms": {"youtube": {"status": "PUBLISHED", "buffer_post_id": "6b0db90df42e292e9fb9ea06", "url": "https://www.youtube.com/@gkhackter", "note": "Buffer post created; YouTube video id resolves in Buffer"}, "instagram": {"status": "PUBLISHED", "media_id": "18119205206519532", "container_id": "17936197878245148", "url": "https://www.instagram.com/gkhackter/"}, "facebook": {"status": "PUBLISHED", "video_id": "1523197342960969", "url": "https://www.facebook.com/1523197342960969"}}}
+SUMMARY_JSON {"slug": "day-02-git-secrets-trufflehog", "video_url": "https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-02-git-secrets-trufflehog/day-02-git-secrets-trufflehog.mp4", "run_at_utc": "2026-12-01T14:06:39Z", "platforms": {"youtube": {"status": "PUBLISHED", "buffer_post_id": "6b0ed47132b756e5b3ba38ba", "url": "https://www.youtube.com/@gkhackter", "note": "Buffer post created; YouTube video id resolves in Buffer"}, "instagram": {"status": "PUBLISHED", "media_id": "17914955490309418", "container_id": "17936416401245148", "url": "https://www.instagram.com/gkhackter/"}, "facebook": {"status": "PUBLISHED", "video_id": "2578012606025383", "url": "https://www.facebook.com/2578012606025383"}}}
