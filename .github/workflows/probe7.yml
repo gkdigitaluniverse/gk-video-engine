@@ -1,0 +1,50 @@
+name: eleven-accounts-real
+on:
+  push:
+    paths: ["probe7/**"]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Find connected elevenlabs accounts
+        env:
+          CK: ${{ secrets.COMPOSIO_KEY }}
+        run: |
+          exec > ELEVEN-REAL-ACCOUNTS.txt 2>&1
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "pipeline")
+          from mcp import MCP
+          g = MCP()
+
+          print("##### SEARCH_TOOLS #####")
+          s = g.call("COMPOSIO_SEARCH_TOOLS", {"query": "elevenlabs text to speech generate voice", "session": {"generate_id": True}}, timeout=180)
+          print(s[:4000])
+
+          print("\n##### SCHEMAS #####")
+          print(g.call("COMPOSIO_GET_TOOL_SCHEMAS", {"tool_slugs": ["CUSTOM_GK_ELEVENLABS_GENERATE_AND_STORE"]}, timeout=120)[:2000])
+          print(g.call("COMPOSIO_GET_TOOL_SCHEMAS", {"tool_slugs": ["ELEVENLABS_TEXT_TO_SPEECH"]}, timeout=120)[:1500])
+
+          print("\n##### PROXY: subscription of session-default account #####")
+          p = g.call("COMPOSIO_PROXY_EXECUTE", {"toolkit_slug": "elevenlabs",
+                     "endpoint": "/v1/user/subscription", "method": "GET"}, timeout=180)
+          print(p[:1200])
+
+          print("\n##### MULTI_EXECUTE without account (expect 'must specify') #####")
+          m = g.call("COMPOSIO_MULTI_EXECUTE_TOOL", {"tools": [{"tool_slug": "ELEVENLABS_GET_USER_SUBSCRIPTION_INFO", "arguments": {}}], "sync_response_to_workbench": False}, timeout=180)
+          print(m[:1500])
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email ci@local && git config user.name ci
+          git add -f ELEVEN-REAL-ACCOUNTS.txt || true
+          git commit -m "probe: eleven real accounts" || true
+          git pull --rebase -q origin main || true
+          git push || true
