@@ -24,6 +24,6 @@ jobs:
         if: always()
         run: |
           git config user.email ci@local && git config user.name ci
-          git add -f pipeline/PUBLISH-RUN.txt && git commit -m "pipeline publish run log" || true
+          git add -f pipeline/PUBLISH-RUN.txt && git commit -m "pipeline publish run log [skip ci]" || true
           git pull --rebase -q origin main || true
           git push || true

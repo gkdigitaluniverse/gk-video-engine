@@ -1,4 +1,4 @@
-"""Role 4 PUBLISH - GK HACKTER Day 01.
+"""Role 4 PUBLISH - GK HACKTER (payload-driven, any episode).
 
 Runs on GitHub Actions (network/API stage). Reads pipeline/publish-payload.json
 and publishes the final MP4 to YouTube (Buffer GraphQL), Instagram Reels
@@ -170,23 +170,40 @@ if not preflight(VURL):
 
 # ---------------- 1. YouTube (Buffer GraphQL) ----------------
 yt = PAYLOAD["youtube"]
-inp = {
-    "channelId": yt["channel_id"],
-    "text": yt["description"],
-    "assets": [{"video": {"url": VURL}}],
-    "metadata": {"youtube": {
+
+
+def yt_input(with_extras=True):
+    meta = {
         "title": yt["title"],
         "categoryId": yt["category_id"],
         "privacy": yt.get("privacy", "public"),
-        "madeForKids": False,
-        "notifySubscribers": True,
-    }},
-    "mode": "shareNow",
-    "schedulingType": "automatic",
-    "needsApproval": False,
-}
-d = gql("1 YOUTUBE via Buffer", MUT, {"input": inp})
+        "madeForKids": bool(yt.get("made_for_kids", False)),
+        "notifySubscribers": bool(yt.get("notify_subscribers", True)),
+    }
+    if with_extras:
+        if yt.get("tags"):
+            meta["tags"] = yt["tags"]
+        if yt.get("thumbnail_url"):
+            meta["thumbnailUrl"] = yt["thumbnail_url"]
+        if yt.get("contains_synthetic_media"):
+            meta["containsSyntheticMedia"] = True
+    return {
+        "channelId": yt["channel_id"],
+        "text": yt["description"],
+        "assets": [{"video": {"url": VURL}}],
+        "metadata": {"youtube": meta},
+        "mode": PAYLOAD.get("mode", "shareNow"),
+        "schedulingType": "automatic",
+        "needsApproval": False,
+    }
+
+
+d = gql("1 YOUTUBE via Buffer (tags + thumbnail)", MUT, {"input": yt_input(True)})
 node = ((d or {}).get("data") or {}).get("createPost") or {}
+if node.get("__typename") != "PostActionSuccess":
+    print("Retrying YouTube post with base fields only (extras rejected)")
+    d = gql("1b YOUTUBE via Buffer (base fields)", MUT, {"input": yt_input(False)})
+    node = ((d or {}).get("data") or {}).get("createPost") or {}
 if node.get("__typename") == "PostActionSuccess":
     pid = node["post"]["id"]
     summary["platforms"]["youtube"] = {

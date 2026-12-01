@@ -1,20 +1,38 @@
 {
-  "slug": "day-01-sql-injection-sqlmap",
-  "video_url": "https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-01-sql-injection-sqlmap/day-01-sql-injection-sqlmap.mp4",
+  "slug": "day-02-git-secrets-trufflehog",
+  "video_url": "https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-02-git-secrets-trufflehog/day-02-git-secrets-trufflehog.mp4",
+  "mode": "shareNow",
   "youtube": {
     "channel_id": "6afe91afece6dfde5f19c312",
     "category_id": "28",
     "privacy": "public",
-    "title": "1 Search Box = Full Database Leak? SQLMap Ethical Hacking Day 1 #Shorts",
-    "description": "100 Days Ethical Hacker — Day 1: ek unsafe search ya login input se hackers SQLMap ke zariye poora database kaise dump karte hain, aur Parameterized Queries lagakar apni website ko kaise surakshit karein.\n\nFull Step-by-Step Setup, Safe Local Lab & Code Fix Guide (Public Google Doc):\nhttps://docs.google.com/document/d/1KyIR91s2JQFDSxWJrqscT_k6KFY6ZXxVXwIBrocuTjQ/edit\n\nOfficial Open-Source Tool & Verified Sources (checked 30 Nov 2026):\n- sqlmap Official Website: sqlmap.org\n- sqlmap GitHub Repository: sqlmapproject/sqlmap\n- Download & Install Wiki: sqlmap Download and Update\n- OWASP SQL Injection Fix Guide: OWASP SQL Injection Prevention Cheat Sheet\n- Real-World Proof (MOVEit Transfer, CVSS 9.8 CRITICAL): CISA Advisory | NVD CVE-2023-34362\n\nQuick Commands (Authorized Local / Own Test Server Only):\n- Install: pip install --upgrade sqlmap\n- Audit local endpoint: sqlmap -u \"http://127.0.0.1:5000/item?id=1\" --batch --dbs\n\nHonest Limitation: SQLMap cannot bypass properly implemented Parameterized Queries (Prepared Statements), and WAFs or rate-limiting often block noisy automated scans.\n\nWant the full 8-12 min practical lab tutorial? Comment \"VIDEO\" below!\nAt 1,000 subscribers we launch our Dark Web deep-dive series — subscribe to @gkhackter.\n\n#100DaysEthicalHacker #EthicalHacking #SQLInjection #SQLMap #CyberSecurity #OWASP #DevSecOps #GKHACKTER #Shorts\n\nTags: 100 days ethical hacker, sqlmap tutorial hindi, sql injection explained hindi, ethical hacking day 1, parameterized queries fix, moveit transfer cve-2023-34362, owasp sql injection, cybersecurity hindi, web security audit, gkhackter, devsecops india, ethical hacking shorts"
+    "title": "GitHub से Deleted API Key आज भी Live चोरी होती है! TruffleHog Day 2 #Shorts",
+    "description": "GitHub par galti se push karke delete ki gayi API Keys aur Database passwords hackers TruffleHog se kaise dhoondhte hain aur live verify karte hain — aur apne repo ko turant kaise bachayein.\n\nStep-by-Step Guide (Public Google Doc):\nhttps://docs.google.com/document/d/1Dh_eVAewVg6PF0Rsh5fU7pb96AGBnpu-276oyHpWiT0/edit\n\nOfficial Tool & Verified Sources (checked 01 Dec 2026):\n- TruffleHog Official GitHub Repo: trufflesecurity/trufflehog\n- TruffleHog Releases & Checksums: GitHub Releases\n- TruffleHog CI Docs: Scanning in CI\n- 543,699 Live Credentials Study (Sep 2026): Truffle Security Research\n- Deleted / Oops Commits Analysis (Nov 2026): Truffle Security Blog\n\nQuick Commands (Own / Authorized Test System Only):\n- Install (macOS/Linux): brew install trufflehog\n- Audit your own local Git history: trufflehog git file://. --results=verified,unknown\n- Offline scan (no live API calls): trufflehog git file://. --no-verification\n\nHonest Limitation:\nTruffleHog sirf leaked secrets detect aur verify karta hai — unhe auto-revoke ya rotate nahi kar sakta. Key public ho jaaye toh delete karna kaafi nahi, provider dashboard par turant revoke aur rotate karein.\n\nFull practical tutorial chahiye? Comment \"VIDEO\" below!\n1,000 subscribers par Dark Web series — Subscribe @gkhackter!\n\n#100DaysEthicalHacker #EthicalHacking #CyberSecurity #TruffleHog #GitSecurity #DevSecOps #GKHACKTER #Shorts",
+    "tags": [
+      "trufflehog",
+      "git secret leak",
+      "github api key leak",
+      "ethical hacking hindi",
+      "100 days ethical hacker",
+      "cybersecurity hindi",
+      "devsecops",
+      "gkhackter"
+    ],
+    "made_for_kids": false,
+    "contains_synthetic_media": true,
+    "notify_subscribers": true,
+    "thumbnail_url": "https://github.com/gkdigitaluniverse/gk-video-engine/releases/download/day-02-git-secrets-trufflehog/thumbnail.jpg",
+    "first_comment": "Kya aapne kabhi galti se .env ya API key GitHub par push ki hai? Agar TruffleHog + Key Rotation ka full practical lab tutorial chahiye toh comment mein VIDEO likho!"
   },
   "instagram": {
     "ig_user_id": "29161770546783780",
-    "caption": "तुम्हारी वेबसाइट के एक अनसैफ़ सर्च या लॉगिन बॉक्स से पूरा डेटाबेस लीक हो सकता है — Welcome to 100 Days Ethical Hacker, Day 1!\n\nजब डेवलपर्स यूज़र इनपुट को सीधे SQL क्वेरी से जोड़ देते हैं, तो अटैकर पासवर्ड गेस नहीं करता — वो ओपन-सोर्स SQLMap से टेबल्स, ईमेल्स और पासवर्ड हैश डंप कर सकता है (यही गलती 2023 के MOVEit Transfer CVSS 9.8 केस में हुई थी)।\n\nFix: हमेशा Parameterized Queries (Prepared Statements) यूज़ करें — फिर SQLMap डेटाबेस नहीं तोड़ सकता।\nDisclaimer: केवल अपने localhost या लिखित अनुमति वाली वेबसाइट पर ही टेस्ट करें।\n\nOfficial sqlmap.org, GitHub repo और पूरा Step-by-Step Guide लिंक बायो/डिस्क्रिप्शन में है।\n\nपूरा प्रैक्टिकल ट्यूटोरियल चाहिए तो कमेंट में VIDEO लिखो!\n1,000 Followers/Subscribers पूरे होते ही हम Dark Web सीरीज़ शुरू करेंगे — Follow @gkhackter!\n\n#100DaysEthicalHacker #EthicalHacking #CyberSecurity #SQLInjection #SQLMap #WebSecurity #OWASP #CodingIndia #DevelopersIndia #GKHACKTER"
+    "caption": "GitHub se API key delete kar di? Hackers use aaj bhi LIVE chura rahe hain.\n\nCommit #2 mein key delete karne se .git history saaf nahi hoti. Open-source tool TruffleHog (800+ detectors) poori Git history scan karke live keys verify karta hai — Sep 2026 ki Truffle Security research mein 543,699 live keys mili thi!\n\nFix: Key public ho jaaye toh turant Revoke & Rotate karo, .gitignore lagao, aur sirf apne ya authorized repo par audit run karo.\n\nFull practical lab tutorial chahiye? Comment \"VIDEO\" karo & 1,000 subs par Dark Web series ke liye follow @gkhackter!\n\n#CyberSecurity #EthicalHacking #Coding #GitHub #DevSecOps #InfoSec #BugBounty #TruffleHog #GitSecurity #APISecurity #100DaysEthicalHacker #GKHACKTER",
+    "first_comment": "Apne local repo ko last baar kab secret-scan kiya tha? Full lab tutorial ke liye VIDEO comment karo!"
   },
   "facebook": {
     "page_id": "1270080059532814",
-    "title": "100 Days Ethical Hacker (Day 1): 1 Input Box se Database Leak & SQLMap Audit Fix",
-    "description": "100 Days Ethical Hacker — Day 1 (@gkhackter): janiye ek unsafe search ya login box se SQL Injection kaise hota hai, open-source tool SQLMap kaise kaam karta hai (MOVEit Transfer CVSS 9.8 real case ke saath), aur Parameterized Queries lagakar apni website ko kaise bachayein.\n\nStep-by-Step Safe Audit & Fix Guide:\nhttps://docs.google.com/document/d/1KyIR91s2JQFDSxWJrqscT_k6KFY6ZXxVXwIBrocuTjQ/edit\n\nOfficial Tool & Sources (checked 30 Nov 2026):\n- sqlmap.org\n- github.com/sqlmapproject/sqlmap\n- NVD CVE-2023-34362\n- OWASP SQL Injection Prevention Cheat Sheet\n\nPoora practical video chahiye to comment mein VIDEO likhein!\n#100DaysEthicalHacker #EthicalHacking #CyberSecurity #SQLMap #SQLInjection #GKHACKTER"
+    "title": "Deleted GitHub API Keys Are Still Stolen Live — TruffleHog (Day 2)",
+    "description": "GitHub par galti se AWS, Gemini ya Database key push karke delete kar di? Git history use kabhi nahi bhoolti!\n\nDekho kaise open-source TruffleHog 800+ secret types scan karke live keys verify karta hai (543,699 live keys found in Sep 2026 research). Sirf apne ya authorized projects ki defense audit ke liye use karein — aur leak hone par turant Revoke & Rotate karein.\n\nFull practical tutorial chahiye? Comment \"VIDEO\" & follow @gkhackter!\n\n#100DaysEthicalHacker #EthicalHacking #CyberSecurity #TruffleHog #GitSecurity #GitHub #GKHACKTER",
+    "first_comment": "Kya aapne apne Git repos par secret scanning lagayi hai? Full lab tutorial ke liye VIDEO comment karein!"
   }
 }
