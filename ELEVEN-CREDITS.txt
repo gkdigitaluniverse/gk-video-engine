@@ -1,0 +1,16 @@
+========================================
+K1 len 51
+subscription HTTP 200
+  tier: free | used: 162 | limit: 10000 | remaining: 9838
+voices HTTP 200
+  count: 26 | has Aarush: True
+tts eleven_v4 HTTP 402 bytes 256
+   {"detail":{"type":"payment_required","code":"paid_plan_required","message":"Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.","status":"payment_required","request_id":"91f718a9bd8008c9d96685fb24b56
+========================================
+K2 len 51
+subscription HTTP 200
+  tier: free | used: 0 | limit: 10000 | remaining: 10000
+voices HTTP 200
+  count: 22 | has Aarush: True
+tts eleven_v4 HTTP 402 bytes 256
+   {"detail":{"type":"payment_required","code":"paid_plan_required","message":"Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.","status":"payment_required","request_id":"de422c4a7d4cff38d96e3e3107b31
