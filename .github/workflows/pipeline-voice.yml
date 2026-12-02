@@ -34,7 +34,7 @@ jobs:
           CK: ${{ secrets.COMPOSIO_KEY }}
           VOICE_ID: PGnJCOJM679NpBwi71JI
           SCRIPT_PATH: pipeline/script.txt
-          SLUG: day-02-git-secrets-trufflehog
+          SLUG: day-03-hidden-endpoints-ffuf
           ACCOUNT_LABELS: ac3,ac2,ram
         run: |
           python pipeline/stage.py > pipeline/RUN.txt 2>&1

@@ -1,7 +1,8 @@
-run: day-02-git-secrets-trufflehog
-slug: day-02-git-secrets-trufflehog
+run: day-03-hidden-endpoints-ffuf
+slug: day-03-hidden-endpoints-ffuf
 role: GENERATE_VOICE
-script_source: gkhackter/incoming/day-02-git-secrets-trufflehog/02-script
+script_source: gkhackter/incoming/day-03-hidden-endpoints-ffuf/02-script
 voice: PGnJCOJM679NpBwi71JI (Aarush)
 model: eleven_v4
-trigger: 2026-12-01T12:20Z
+accounts: ac3,ac2,ram
+trigger: 2026-12-02T09:34Z
