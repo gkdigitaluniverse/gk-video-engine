@@ -1,0 +1,197 @@
+name: Merge Drive parts to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag, e.g. day-05-subdomains-subfinder"
+        required: true
+        type: string
+      output_name:
+        description: "Base output filename (without .mp4)"
+        required: true
+        type: string
+      part_file_ids:
+        description: "Comma-separated Google Drive file IDs, in exact playback order"
+        required: true
+        type: string
+      thumbnail_file_id:
+        description: "Optional Google Drive file ID for thumbnail.jpg"
+        required: false
+        default: ""
+        type: string
+      generate_variants:
+        description: "Build IG/FB Reel (0.2s cover) and 55s Story variants"
+        required: false
+        default: "true"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Install ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -y
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -1
+
+      - name: Download parts in order
+        env:
+          IDS: ${{ inputs.part_file_ids }}
+        run: |
+          set -euo pipefail
+          IFS=',' read -ra ARR <<< "$IDS"
+          i=0
+          : > concat.txt
+          for raw in "${ARR[@]}"; do
+            ID="$(echo "$raw" | tr -d '[:space:]')"
+            [ -z "$ID" ] && continue
+            i=$((i+1))
+            NUM=$(printf "%02d" "$i")
+            echo "Downloading part $NUM ($ID)"
+            curl -fSL --retry 3 --retry-delay 2 \
+              "https://drive.google.com/uc?export=download&id=${ID}" \
+              -o "part_${NUM}.mp4"
+            if ! ffprobe -v error -select_streams v:0 -show_entries stream=codec_type \
+                 -of csv=p=0 "part_${NUM}.mp4" | grep -q video; then
+              echo "::error::part ${NUM} is not a valid video (is the Drive file public?)"
+              head -c 300 "part_${NUM}.mp4" || true
+              exit 1
+            fi
+            echo "file 'part_${NUM}.mp4'" >> concat.txt
+          done
+          echo "Total parts: $i"
+          cat concat.txt
+
+      - name: Merge parts losslessly
+        env:
+          OUTPUT: ${{ inputs.output_name }}
+        run: |
+          set -euo pipefail
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy -movflags +faststart "${OUTPUT}.mp4"
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "${OUTPUT}.mp4"
+
+      - name: Download thumbnail
+        id: thumb
+        env:
+          THUMB: ${{ inputs.thumbnail_file_id }}
+        run: |
+          set -euo pipefail
+          if [ -n "${THUMB:-}" ]; then
+            curl -fSL --retry 3 "https://drive.google.com/uc?export=download&id=${THUMB}" -o thumbnail.jpg
+            if file thumbnail.jpg | grep -qiE 'image|jpeg|png'; then
+              echo "has_thumb=true" >> "$GITHUB_OUTPUT"
+              echo "Thumbnail OK"
+            else
+              echo "::warning::thumbnail is not a valid image, skipping"
+              rm -f thumbnail.jpg
+              echo "has_thumb=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "has_thumb=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build IG/FB Reel with 0.2s cover
+        if: ${{ inputs.generate_variants == 'true' }}
+        env:
+          OUTPUT: ${{ inputs.output_name }}
+        run: |
+          set -euo pipefail
+          MASTER="${OUTPUT}.mp4"
+          REEL="${OUTPUT}-ig-reel.mp4"
+
+          if [ ! -f thumbnail.jpg ]; then
+            echo "No thumbnail - copying master as reel"
+            cp "$MASTER" "$REEL"
+            exit 0
+          fi
+
+          W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width  -of csv=p=0 "$MASTER")
+          H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$MASTER")
+          R=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$MASTER")
+          W=${W:-1080}; H=${H:-1920}; R=${R:-30/1}
+          FPS=$(python3 -c "num,den='${R}'.split('/'); print(round(int(num)/int(den)))" 2>/dev/null || echo 30)
+          [ "$FPS" -lt 1 ] && FPS=30
+
+          HAS_AUDIO=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 "$MASTER" || true)
+          SR=44100; CH=2
+          if [ -n "$HAS_AUDIO" ]; then
+            SR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 "$MASTER")
+            CH=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 "$MASTER")
+          fi
+
+          echo "Master: ${W}x${H} @ ${FPS}fps, audio=${HAS_AUDIO:-none} ${SR}/${CH}"
+
+          VF="scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${FPS},format=yuv420p"
+
+          if [ -n "$HAS_AUDIO" ]; then
+            ffmpeg -y -loop 1 -i thumbnail.jpg -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=${SR} \
+              -t 0.2 -vf "$VF" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+              -c:a aac -b:a 128k -ar ${SR} -ac ${CH} -shortest cover.mp4
+          else
+            ffmpeg -y -loop 1 -i thumbnail.jpg -t 0.2 -vf "$VF" \
+              -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -an cover.mp4
+          fi
+
+          printf "file 'cover.mp4'\nfile '%s'\n" "$MASTER" > reel_concat.txt
+
+          if ffmpeg -y -f concat -safe 0 -i reel_concat.txt -c copy -movflags +faststart "$REEL"; then
+            echo "Reel built with stream copy"
+          else
+            echo "::warning::stream copy concat failed, re-encoding"
+            ffmpeg -y -f concat -safe 0 -i reel_concat.txt \
+              -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+              -c:a aac -b:a 128k -ar ${SR} -ac ${CH} -movflags +faststart "$REEL"
+          fi
+
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$REEL"
+
+      - name: Build 55s Story variant
+        if: ${{ inputs.generate_variants == 'true' }}
+        env:
+          OUTPUT: ${{ inputs.output_name }}
+        run: |
+          set -euo pipefail
+          ffmpeg -y -i "${OUTPUT}.mp4" -t 55 -c copy -movflags +faststart "${OUTPUT}-story-55s.mp4"
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "${OUTPUT}-story-55s.mp4"
+
+      - name: Create or update release and upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+          OUTPUT: ${{ inputs.output_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists"
+          else
+            gh release create "$TAG" --title "$TAG" --notes "Auto-merged from Google Drive parts"
+          fi
+
+          FILES=("${OUTPUT}.mp4")
+          [ -f "${OUTPUT}-ig-reel.mp4" ] && FILES+=("${OUTPUT}-ig-reel.mp4")
+          [ -f "${OUTPUT}-story-55s.mp4" ] && FILES+=("${OUTPUT}-story-55s.mp4")
+          [ -f thumbnail.jpg ] && FILES+=("thumbnail.jpg")
+
+          printf 'Uploading: %s\n' "${FILES[@]}"
+          gh release upload "$TAG" "${FILES[@]}" --clobber
+
+      - name: Summary
+        if: always()
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          {
+            echo "## Merge result"
+            echo ""
+            echo "Release: \`$TAG\`"
+            echo ""
+            echo "https://github.com/gkdigitaluniverse/gk-video-engine/releases/tag/$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
