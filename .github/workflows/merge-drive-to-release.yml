@@ -3,6 +3,11 @@ name: Merge Drive parts to Release
 on:
   workflow_dispatch:
     inputs:
+      job_id:
+        description: "publish_queue row id (used for the callback)"
+        required: false
+        default: ""
+        type: string
       release_tag:
         description: "Release tag, e.g. day-05-subdomains-subfinder"
         required: true
@@ -182,6 +187,58 @@ jobs:
 
           printf 'Uploading: %s\n' "${FILES[@]}"
           gh release upload "$TAG" "${FILES[@]}" --clobber
+
+      - name: Callback success
+        if: success()
+        env:
+          SECRET: ${{ secrets.QUEUE_SECRET }}
+          JOB_ID: ${{ inputs.job_id }}
+          TAG: ${{ inputs.release_tag }}
+          OUTPUT: ${{ inputs.output_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SECRET:-}" ] || [ -z "${JOB_ID:-}" ]; then
+            echo "No QUEUE_SECRET or job_id - skipping callback (the poller will pick this up)"
+            exit 0
+          fi
+
+          ASSETS=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/gkdigitaluniverse/gk-video-engine/releases/tags/${TAG}")
+
+          MASTER=$(echo "$ASSETS" | jq -r --arg n "${OUTPUT}.mp4" '.assets[]|select(.name==$n)|.browser_download_url' | head -1)
+          REEL=$(echo "$ASSETS" | jq -r --arg n "${OUTPUT}-ig-reel.mp4" '.assets[]|select(.name==$n)|.browser_download_url' | head -1)
+          STORY=$(echo "$ASSETS" | jq -r --arg n "${OUTPUT}-story-55s.mp4" '.assets[]|select(.name==$n)|.browser_download_url' | head -1)
+          THUMB=$(echo "$ASSETS" | jq -r '.assets[]|select(.name=="thumbnail.jpg")|.browser_download_url' | head -1)
+
+          BODY=$(jq -n \
+            --arg id "$JOB_ID" \
+            --arg master "$MASTER" --arg reel "$REEL" --arg story "$STORY" --arg thumb "$THUMB" \
+            '{job_id:$id, ok:true, release_urls:{master:$master, reel:$reel, story:$story, thumbnail:$thumb}}')
+
+          curl -sS -m 30 -X POST \
+            "https://mynmvwgrpuhodigffofw.supabase.co/functions/v1/queue-worker?action=callback" \
+            -H "Content-Type: application/json" \
+            -H "x-queue-secret: $SECRET" \
+            -d "$BODY" || echo "callback failed (poller will retry)"
+
+      - name: Callback failure
+        if: failure()
+        env:
+          SECRET: ${{ secrets.QUEUE_SECRET }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          if [ -z "${SECRET:-}" ] || [ -z "${JOB_ID:-}" ]; then
+            echo "No QUEUE_SECRET or job_id - nothing to report"
+            exit 0
+          fi
+          BODY=$(jq -n --arg id "$JOB_ID" --arg e "GitHub Actions run failed - open the run log" \
+            '{job_id:$id, ok:false, error:$e}')
+          curl -sS -m 30 -X POST \
+            "https://mynmvwgrpuhodigffofw.supabase.co/functions/v1/queue-worker?action=callback" \
+            -H "Content-Type: application/json" \
+            -H "x-queue-secret: $SECRET" \
+            -d "$BODY" || true
 
       - name: Summary
         if: always()
