@@ -170,14 +170,16 @@ jobs:
       - name: Create or update release and upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: gkdigitaluniverse/gk-video-engine
           TAG: ${{ inputs.release_tag }}
           OUTPUT: ${{ inputs.output_name }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          # This job never checks out the repo, so gh must be told the repo explicitly.
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             echo "Release $TAG exists"
           else
-            gh release create "$TAG" --title "$TAG" --notes "Auto-merged from Google Drive parts"
+            gh release create "$TAG" --repo "$REPO" --title "$TAG" --notes "Auto-merged from Google Drive parts"
           fi
 
           FILES=("${OUTPUT}.mp4")
@@ -186,7 +188,7 @@ jobs:
           [ -f thumbnail.jpg ] && FILES+=("thumbnail.jpg")
 
           printf 'Uploading: %s\n' "${FILES[@]}"
-          gh release upload "$TAG" "${FILES[@]}" --clobber
+          gh release upload "$TAG" "${FILES[@]}" --repo "$REPO" --clobber
 
       - name: Callback success
         if: success()
