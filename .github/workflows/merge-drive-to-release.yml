@@ -64,23 +64,35 @@ jobs:
             curl -fSL --retry 3 --retry-delay 2 \
               "https://drive.google.com/uc?export=download&id=${ID}" \
               -o "part_${NUM}.mp4"
-            if ! ffprobe -v error -select_streams v:0 -show_entries stream=codec_type \
-                 -of csv=p=0 "part_${NUM}.mp4" | grep -q video; then
-              echo "::error::part ${NUM} is not a valid video (is the Drive file public?)"
-              head -c 300 "part_${NUM}.mp4" || true
+            SZ=$(stat -c%s "part_${NUM}.mp4" || echo 0)
+            if [ "$SZ" -lt 10000 ]; then
+              echo "::error::part ${NUM} is too small (${SZ} bytes) - is the Drive file public?"
+              head -c 200 "part_${NUM}.mp4" || true
               exit 1
             fi
-            echo "file 'part_${NUM}.mp4'" >> concat.txt
+            # parts are raw byte chunks of one mp4, so they are NOT standalone videos.
+            # validate the header only on the first part, then join in order.
+            if [ "$i" -eq 1 ] && ! head -c 12 "part_${NUM}.mp4" | grep -q ftyp; then
+              echo "::error::part 01 does not start with an mp4 header"
+              head -c 200 "part_${NUM}.mp4" || true
+              exit 1
+            fi
+            echo "part_${NUM}.mp4 -> ${SZ} bytes"
+            echo "part_${NUM}.mp4" >> parts.txt
           done
           echo "Total parts: $i"
-          cat concat.txt
+          cat parts.txt
 
       - name: Merge parts losslessly
         env:
           OUTPUT: ${{ inputs.output_name }}
         run: |
           set -euo pipefail
-          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy -movflags +faststart "${OUTPUT}.mp4"
+          # the parts are sequential byte chunks of a single mp4
+          xargs cat < parts.txt > "${OUTPUT}.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_type \
+            -of csv=p=0 "${OUTPUT}.mp4" | grep -q video || {
+              echo "::error::merged file is not a valid video"; exit 1; }
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 "${OUTPUT}.mp4"
 
       - name: Download thumbnail
