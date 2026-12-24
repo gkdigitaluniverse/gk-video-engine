@@ -103,9 +103,24 @@ jobs:
           set -euo pipefail
           if [ -n "${THUMB:-}" ]; then
             curl -fSL --retry 3 "https://drive.google.com/uc?export=download&id=${THUMB}" -o thumbnail.jpg
-            if file thumbnail.jpg | grep -qiE 'image|jpeg|png'; then
+            if file thumbnail.jpg | grep -qiE 'image|jpeg|png|webp'; then
+              THUMB_SZ=$(stat -c%s thumbnail.jpg || echo 0)
+              THUMB_MIME=$(file -b --mime-type thumbnail.jpg || echo "")
+              if [ "$THUMB_SZ" -gt 1900000 ] || [ "$THUMB_MIME" != "image/jpeg" ]; then
+                echo "Normalizing thumbnail (${THUMB_MIME}, ${THUMB_SZ} bytes) to JPEG <2MB..."
+                if ffmpeg -y -i thumbnail.jpg -vf "scale='min(1280,iw)':-2" -q:v 3 -pix_fmt yuvj420p thumbnail_opt.jpg; then
+                  OPT_SZ=$(stat -c%s thumbnail_opt.jpg || echo 0)
+                  if [ "$OPT_SZ" -gt 1950000 ]; then
+                    ffmpeg -y -i thumbnail.jpg -vf "scale='min(1080,iw)':-2" -q:v 6 -pix_fmt yuvj420p thumbnail_opt.jpg || true
+                  fi
+                  if [ -s thumbnail_opt.jpg ]; then
+                    mv thumbnail_opt.jpg thumbnail.jpg
+                  fi
+                fi
+              fi
+              FINAL_SZ=$(stat -c%s thumbnail.jpg || echo 0)
               echo "has_thumb=true" >> "$GITHUB_OUTPUT"
-              echo "Thumbnail OK"
+              echo "Thumbnail OK (${FINAL_SZ} bytes)"
             else
               echo "::warning::thumbnail is not a valid image, skipping"
               rm -f thumbnail.jpg
